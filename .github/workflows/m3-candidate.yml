@@ -7,9 +7,9 @@ on:
       - 'data/cleaned/**'
       - 'ml-training/**'
       - 'data/development/**'
-      - 'backend/fastapi/app/config/constants.py'
-      - 'backend/fastapi/app/services/**'
-      - '.github/workflows/m3-candidate.yml'
+      # NOTE: backend/fastapi/app/config/constants.py and backend/fastapi/app/services/**
+      # are intentionally excluded: security hardening changes to those paths must NOT
+      # trigger holdout evaluations. Only ML pipeline and data changes warrant re-evaluation.
 
 permissions:
   contents: read

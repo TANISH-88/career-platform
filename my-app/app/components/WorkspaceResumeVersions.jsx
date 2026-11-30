@@ -141,14 +141,15 @@ export default function WorkspaceResumeVersions({
               Resume Versions
             </p>
             <h3 className="mt-1 text-2xl font-bold text-gray-900">
-              Upload Resume &amp; Compare AI + ML Readings
+              Upload Resume &amp; Compare Career Suggestions
             </h3>
             <p className="mt-1.5 max-w-2xl text-sm text-gray-600">
-              Extracts 14 skill scores via Gemini and runs your career prediction model.{" "}
+              Estimates 4 technical skills and 10 unvalidated personality/values dimensions via
+              Google Gemini AI to generate informational career suggestions.{" "}
               <span className="font-semibold text-gray-800">
                 Raw PDF/DOCX files and personal text are never stored
               </span>{" "}
-              — only derived numeric scores and role predictions are saved ({versions.length}/
+              — only derived numeric estimates and role suggestions are saved ({versions.length}/
               {MAX_VERSIONS} versions).
             </p>
           </div>
@@ -215,8 +216,12 @@ export default function WorkspaceResumeVersions({
               className="mt-0.5 rounded border-gray-300"
             />
             <span>
-              I consent to sending extracted text from this file to Gemini AI for one-time skill
-              scoring. Neither the uploaded file nor extracted text is retained in the database.
+              I consent to sending extracted text from this file externally to Google Gemini AI for
+              one-time estimation. <strong>Google&apos;s free-tier API may use submitted data to improve
+              its models. Do not upload files containing sensitive personal information
+              (SSN, banking details, medical records, passwords, or PII beyond a standard resume).</strong>{" "}
+              External API processing is subject to Google Gemini&apos;s data usage terms;
+              neither the uploaded file nor extracted text is retained in the database.
             </span>
           </label>
         </form>
@@ -258,11 +263,11 @@ export default function WorkspaceResumeVersions({
                       </div>
                       <p className="mt-1 text-xs text-gray-500">
                         {formatDate(ver.created_at)} · ML: {ver.model_version} · LLM:{" "}
-                        {ver.parser_model}
+                        {ver.parser_model} · Informational suggestion only
                       </p>
                       {Array.isArray(ver.top_k) ? (
                         <p className="mt-1.5 text-xs text-gray-700">
-                          Top 3:{" "}
+                          Top 3 Suggestions:{" "}
                           {ver.top_k
                             .map((r) => `${r.role} (${(r.probability * 100).toFixed(1)}%)`)
                             .join(" · ")}
@@ -298,20 +303,31 @@ export default function WorkspaceResumeVersions({
                   </div>
 
                   {isExpanded && Array.isArray(ver.parsed_skills) ? (
-                    <div className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
-                      {ORDERED_SKILL_KEYS.map((key, idx) => (
-                        <div
-                          key={key}
-                          className="rounded-xl border border-gray-200 bg-white px-2.5 py-2"
-                        >
-                          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                            {SKILL_LABELS[idx] || key}
-                          </p>
-                          <p className="mt-0.5 text-sm font-bold text-gray-900">
-                            {Number(ver.parsed_skills[idx] ?? 0).toFixed(1)}
-                          </p>
-                        </div>
-                      ))}
+                    <div className="mt-4 space-y-2">
+                      <p className="text-[11px] text-gray-500">
+                        Note: The 10 personality &amp; values dimensions (Openness through
+                        Self-Transcendence) are unvalidated AI estimates from resume text, not
+                        psychometric measurements.
+                      </p>
+                      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+                        {ORDERED_SKILL_KEYS.map((key, idx) => (
+                          <div
+                            key={key}
+                            className={`rounded-xl border px-2.5 py-2 ${
+                              idx >= 4
+                                ? "border-amber-200/80 bg-amber-50/40"
+                                : "border-gray-200 bg-white"
+                            }`}
+                          >
+                            <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                              {SKILL_LABELS[idx] || key}
+                            </p>
+                            <p className="mt-0.5 text-sm font-bold text-gray-900">
+                              {Number(ver.parsed_skills[idx] ?? 0).toFixed(1)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ) : null}
                 </div>

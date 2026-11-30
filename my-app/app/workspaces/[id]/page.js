@@ -259,9 +259,12 @@ export default function WorkspaceDetailPage() {
         {prediction ? (
           <div className="mt-6 mx-auto max-w-xl rounded-3xl border border-indigo-200 bg-white/90 p-6 text-left shadow-xl backdrop-blur">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-600">
-              Latest Prediction · {prediction.model_version}
+              Latest Career Suggestion · {prediction.model_version}
             </p>
             <p className="mt-2 text-2xl font-bold text-gray-900">{prediction.predicted_role}</p>
+            <p className="mt-1 text-xs text-gray-500">
+              Informational career suggestion only, not a definitive assessment.
+            </p>
 
             {Array.isArray(prediction.top_3_roles) ? (
               <div className="mt-4 space-y-2">

@@ -12,9 +12,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config.constants import MAX_REQUEST_BODY_BYTES
 from app.config.settings import get_cors_allowed_origins, validate_startup_settings
 from app.db.engine import create_db_engine
 from app.db.session import create_session_factory
+from app.middleware.body_limit import RequestBodyLimitMiddleware
 from app.routes.auth import auth_router
 from app.routes.predict import router
 from app.routes.resume import resume_router
@@ -58,6 +60,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
 
 
 @app.exception_handler(Exception)

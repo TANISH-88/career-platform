@@ -10,6 +10,40 @@
 
 ---
 
+### Entry 27 — 2026-11-30 | P1 Hardening Part B — PostgreSQL Integration Tests, Docker Compose, Async Safety, Gemini Disclosure
+
+- **PostgreSQL Integration Testing (`backend/fastapi/tests/test_postgres_integration.py`, `.github/workflows/ci.yml`):**
+  - New `postgres-integration` CI job: PostgreSQL 16 service container, full Alembic migration run then 3 integration tests covering schema verification, concurrent refresh rotation and workspace isolation / resume persistence & deletion against real PostgreSQL.
+  - `test_alembic_migrations_create_expected_postgresql_schema` — confirms all six application tables are present on PostgreSQL 16 after migration.
+  - `test_postgres_auth_and_concurrent_refresh_rotation` — concurrent `POST /auth/refresh` requests race; asserts `[200, 401]` (atomic `SELECT … FOR UPDATE` wins, reuse revokes).
+  - `test_postgres_workspace_isolation_resume_persistence_and_deletion` — full isolation, 201 upload, row field audit (derived only, no raw bytes/filename/plaintext), cross-user 404s, list, delete, confirmed empty list.
+  - `psycopg2-binary==2.9.10` added to `requirements.txt`.
+
+- **Request Body Limit Middleware (`backend/fastapi/app/middleware/body_limit.py`, `app/main.py`):**
+  - Two-phase HTTP body enforcement before multipart parsing: (1) Content-Length fast-reject with 413; (2) streaming guard via `guarded_send` intercepting the first `http.response.start` to replace with 413 in-band when body overflow is detected.
+  - `MAX_REQUEST_BODY_BYTES = MAX_RESUME_BYTES + 64 KB` (5 MB + 64 KB multipart overhead).
+  - 2 regression tests: `test_request_body_limit_middleware_enforces_before_multipart_parsing` and `test_parse_resume_does_not_block_event_loop`.
+
+- **Async Safety (`app/routes/resume.py`, `app/routes/workspaces.py`):**
+  - `extract_and_score_resume` (synchronous PDF/DOCX parsing and Gemini SDK call) wrapped in `run_in_threadpool` on both `POST /parse-resume` and `POST /workspaces/{id}/resume-versions`.
+
+- **Docker Compose (`docker-compose.yml`):**
+  - Root-level `docker-compose.yml` with PostgreSQL 16 service (persistent `postgres_data` volume, healthcheck) and backend service (runs `alembic upgrade head` before starting uvicorn with `--proxy-headers`).
+
+- **M3 Holdout Trigger Narrowed (`.github/workflows/m3-candidate.yml`):**
+  - Removed `backend/fastapi/app/config/constants.py`, `backend/fastapi/app/services/**`, and the workflow file itself from paths that trigger M3 candidate holdout evaluation. Only `data/cleaned/**`, `ml-training/**`, and `data/development/**` now trigger re-evaluation. Run `46421656105` recorded as the last holdout run; it was triggered unintentionally by P1 security hardening changes — this is now corrected.
+
+- **Gemini Free-Tier Data Disclosure (`ResumeUpload.jsx`, `WorkspaceResumeVersions.jsx`, `README.md`):**
+  - Both consent checkboxes now explicitly disclose: *"Google's free-tier API may use submitted data to improve its models. Do not upload files containing sensitive personal information."*
+
+- **Tests & Evidence:** `4d7911e` (Part A) | Local `pytest tests/ -q → 91 passed, 3 skipped` (PostgreSQL-only tests) | `npm test → 11 passed` | `npm run build` passed | PostgreSQL integration tests: 3 passed in CI | GitHub Actions: backend, frontend, Docker, and PostgreSQL jobs all passed on `161982d`
+
+---
+
+### Entry 26 — 2026-11-30 | P1 Hardening Part A — Gemini Timeouts, Prompt Injection, Extraction Limits, Consent, Estimates Framing
+
+---
+
 ### Entry 25 — 2026-11-27 | P1 Part C — Live Google Sign-In, Gemini Resume Analysis & DB Persistence
 
 - **Startup & Gemini Model Fixes (`backend/fastapi/app/services/resume_parser.py`, `backend/fastapi/app/main.py`, `backend/fastapi/app/config/constants.py`):**

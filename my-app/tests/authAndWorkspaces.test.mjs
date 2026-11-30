@@ -577,3 +577,30 @@ test("CP21 workspace resume versions client enforces consent, lists, deletes, an
     (err) => err instanceof NotFoundError && err.status === 404
   );
 });
+
+test("anonymous parseResume sends explicit consent flag and omits Authorization header", async () => {
+  let seenAuth = null;
+  let seenConsent = null;
+  const mockFetch = async (url, opts = {}) => {
+    assert.equal(url, "/api/parse-resume");
+    seenAuth = opts.headers?.Authorization ?? null;
+    seenConsent = opts.body?.get("consent");
+    if (seenConsent !== "true") {
+      return jsonResponse(422, { detail: "Explicit consent is required" });
+    }
+    return jsonResponse(200, { programming_skills: 8.0 });
+  };
+
+  const client = createApiClient({ fetchImpl: mockFetch });
+  const fakeFile = new Blob(["%PDF-1.4"], { type: "application/pdf" });
+  await assert.rejects(
+    () => client.parseResume(fakeFile, false),
+    (err) => err instanceof ApiError && err.status === 422
+  );
+  assert.equal(seenAuth, null);
+  assert.equal(seenConsent, "false");
+
+  const parsed = await client.parseResume(fakeFile, true);
+  assert.equal(parsed.programming_skills, 8.0);
+  assert.equal(seenConsent, "true");
+});

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.config.constants import GEMINI_MODEL
 from app.db.models import User
@@ -14,7 +15,11 @@ from app.schemas.workspace import (
 )
 from app.services.auth_service import get_current_user
 from app.services.rate_limiter import rate_limit_resume
-from app.services.resume_parser import ResumeValidationError, extract_and_score_resume
+from app.services.resume_parser import (
+    ResumeValidationError,
+    extract_and_score_resume,
+    read_bounded_upload,
+)
 from app.services.workspace_service import (
     ResumeVersionLimitError,
     ResumeVersionNotFoundError,
@@ -187,10 +192,11 @@ async def create_workspace_resume_version_route(
             detail="Explicit consent is required before sending resume text for AI skill extraction.",
         )
 
-    file_bytes = await file.read()
     parser = request.app.state.resume_parser
     try:
-        _, ordered_scores = extract_and_score_resume(
+        file_bytes = await read_bounded_upload(file)
+        _, ordered_scores = await run_in_threadpool(
+            extract_and_score_resume,
             file_bytes=file_bytes,
             filename=file.filename,
             content_type=file.content_type,
