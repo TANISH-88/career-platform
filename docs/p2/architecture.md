@@ -216,12 +216,14 @@ Verification completed locally:
 | Check | Result |
 |---|---|
 | Backend suite | 93 passed, 4 skipped; PostgreSQL cases skipped locally because `TEST_POSTGRES_URL` is unset. |
-| SQLite catalog migration, seeding, and workspace tests | Passed. |
+| SQLite catalog migration, seeding, and workspace tests | Passed locally. |
+| PostgreSQL migration and integration tests | Passed in GitHub CI. |
 | Frontend tests | 12 passed. |
 | Next.js production build | Passed; emitted existing stale browser-data warnings. |
 | ML training regression tests | 17 passed. |
 | Serving parity | Passed; zero probability difference and zero top-1 mismatches. |
 | Ruff CI rule set | Passed. |
 | ML-training requirements dry-run | Passed. |
+| Docker build and smoke test | Passed in GitHub CI. |
 
-PostgreSQL integration execution is pending GitHub CI because no local PostgreSQL service is available. Docker-based local validation was unavailable because the Docker daemon was stopped. No holdout evaluation, candidate training, ML pipeline change, deployment, or merge was performed as part of Part B.
+GitHub CI run [46488500300](https://github.com/TANISH-88/career-platform/actions/runs/46488500300) passed all backend, frontend, PostgreSQL integration, and Docker jobs for commit `15da3ea`. The candidate-evaluation workflow was not triggered. No holdout evaluation, candidate training, ML pipeline change, deployment, or merge was performed as part of Part B.
