@@ -36,7 +36,7 @@
 - **Gemini Free-Tier Data Disclosure (`ResumeUpload.jsx`, `WorkspaceResumeVersions.jsx`, `README.md`):**
   - Both consent checkboxes now explicitly disclose: *"Google's free-tier API may use submitted data to improve its models. Do not upload files containing sensitive personal information."*
 
-- **Tests & Evidence:** `4d7911e` (Part A) | Local `pytest tests/ -q → 91 passed, 3 skipped` (PostgreSQL-only tests) | `npm test → 11 passed` | `npm run build` passed | Initial PostgreSQL CI failure exposed stale table and auth-test assumptions; corrected in follow-up | CI: pending
+- **Tests & Evidence:** `4d7911e` (Part A) | Local `pytest tests/ -q → 91 passed, 3 skipped` (PostgreSQL-only tests) | `npm test → 11 passed` | `npm run build` passed | PostgreSQL integration tests: 3 passed in CI | GitHub Actions: backend, frontend, Docker, and PostgreSQL jobs all passed on `161982d`
 
 ---
 
