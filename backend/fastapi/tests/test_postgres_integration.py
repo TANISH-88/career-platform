@@ -154,7 +154,7 @@ def test_postgres_workspace_isolation_resume_persistence_and_deletion(pg_client,
     b_headers = {"Authorization": f"Bearer {b_login.json()['access_token']}"}
 
     # User A creates a workspace
-    ws = client.post("/workspaces", json={"title": "PG Career WS"}, headers=a_headers)
+    ws = client.post("/workspaces", json={"name": "PG Career WS"}, headers=a_headers)
     assert ws.status_code == 201
     ws_id = ws.json()["id"]
 
