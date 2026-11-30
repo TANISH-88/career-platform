@@ -14,8 +14,8 @@
 
 - **PostgreSQL Integration Testing (`backend/fastapi/tests/test_postgres_integration.py`, `.github/workflows/ci.yml`):**
   - New `postgres-integration` CI job: PostgreSQL 16 service container, full Alembic migration run then 3 integration tests covering schema verification, concurrent refresh rotation and workspace isolation / resume persistence & deletion against real PostgreSQL.
-  - `test_alembic_migrations_create_expected_postgresql_schema` — confirms all 6 expected tables are present on PostgreSQL 16 after migration.
-  - `test_postgres_auth_and_concurrent_refresh_rotation` — concurrent `POST /auth/refresh` threads race; asserts `[200, 401]` (atomic `SELECT … FOR UPDATE` wins, reuse revokes).
+  - `test_alembic_migrations_create_expected_postgresql_schema` — confirms all six application tables are present on PostgreSQL 16 after migration.
+  - `test_postgres_auth_and_concurrent_refresh_rotation` — concurrent `POST /auth/refresh` requests race; asserts `[200, 401]` (atomic `SELECT … FOR UPDATE` wins, reuse revokes).
   - `test_postgres_workspace_isolation_resume_persistence_and_deletion` — full isolation, 201 upload, row field audit (derived only, no raw bytes/filename/plaintext), cross-user 404s, list, delete, confirmed empty list.
   - `psycopg2-binary==2.9.10` added to `requirements.txt`.
 
@@ -36,7 +36,7 @@
 - **Gemini Free-Tier Data Disclosure (`ResumeUpload.jsx`, `WorkspaceResumeVersions.jsx`, `README.md`):**
   - Both consent checkboxes now explicitly disclose: *"Google's free-tier API may use submitted data to improve its models. Do not upload files containing sensitive personal information."*
 
-- **Tests & Evidence:** `4d7911e` (Part A) | `pytest tests/ -q → 91 passed, 3 skipped` (PostgreSQL-only tests; run in the dedicated CI job), `0 failed` | `npm test → 11 passed` | `npm run build` passed | CI: pending push
+- **Tests & Evidence:** `4d7911e` (Part A) | Local `pytest tests/ -q → 91 passed, 3 skipped` (PostgreSQL-only tests) | `npm test → 11 passed` | `npm run build` passed | Initial PostgreSQL CI failure exposed stale table and auth-test assumptions; corrected in follow-up | CI: pending
 
 ---
 

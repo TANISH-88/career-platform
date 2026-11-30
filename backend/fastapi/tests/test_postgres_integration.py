@@ -85,6 +85,21 @@ def pg_client(monkeypatch):
     engine.dispose()
 
 
+def _register_and_login(client: TestClient, email: str):
+    registration = client.post(
+        "/auth/register",
+        json={"email": email, "password": "StrongPassword123!"},
+    )
+    assert registration.status_code == 201, registration.text
+
+    login = client.post(
+        "/auth/login",
+        json={"email": email, "password": "StrongPassword123!"},
+    )
+    assert login.status_code == 200, login.text
+    return login
+
+
 def test_alembic_migrations_create_expected_postgresql_schema(pg_client):
     _, engine, _ = pg_client
     inspector = inspect(engine)
@@ -95,7 +110,8 @@ def test_alembic_migrations_create_expected_postgresql_schema(pg_client):
         "users",
         "refresh_tokens",
         "workspaces",
-        "prediction_history",
+        "predictions",
+        "skill_profiles",
         "resume_versions",
     }.issubset(tables)
 
@@ -104,13 +120,9 @@ def test_postgres_auth_and_concurrent_refresh_rotation(pg_client):
     client, engine, _ = pg_client
     assert engine.dialect.name == "postgresql"
 
-    reg = client.post(
-        "/auth/register",
-        json={"email": "pguser@example.com", "password": "StrongPassword123!"},
-    )
-    assert reg.status_code == 201
-    access_token = reg.json()["access_token"]
-    refresh_cookie = reg.cookies.get("refresh_token")
+    login = _register_and_login(client, "pguser@example.com")
+    access_token = login.json()["access_token"]
+    refresh_cookie = login.cookies.get("refresh_token")
     assert refresh_cookie
 
     me = client.get("/auth/me", headers={"Authorization": f"Bearer {access_token}"})
@@ -135,19 +147,11 @@ def test_postgres_workspace_isolation_resume_persistence_and_deletion(pg_client,
     assert engine.dialect.name == "postgresql"
 
     # Register User A and User B
-    a_reg = client.post(
-        "/auth/register",
-        json={"email": "owner@example.com", "password": "StrongPassword123!"},
-    )
-    assert a_reg.status_code == 201
-    a_headers = {"Authorization": f"Bearer {a_reg.json()['access_token']}"}
+    a_login = _register_and_login(client, "owner@example.com")
+    a_headers = {"Authorization": f"Bearer {a_login.json()['access_token']}"}
 
-    b_reg = client.post(
-        "/auth/register",
-        json={"email": "other@example.com", "password": "StrongPassword123!"},
-    )
-    assert b_reg.status_code == 201
-    b_headers = {"Authorization": f"Bearer {b_reg.json()['access_token']}"}
+    b_login = _register_and_login(client, "other@example.com")
+    b_headers = {"Authorization": f"Bearer {b_login.json()['access_token']}"}
 
     # User A creates a workspace
     ws = client.post("/workspaces", json={"title": "PG Career WS"}, headers=a_headers)
