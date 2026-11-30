@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 
-const scoreFields = [
+const technicalFields = [
   ["Computer Architecture", "computer_architecture"],
   ["Programming Skills", "programming_skills"],
   ["Project Management", "project_management"],
   ["Communication Skills", "communication_skills"],
+];
+
+const personalityFields = [
   ["Openness", "openness"],
   ["Conscientiousness", "conscientiousness"],
   ["Extraversion", "extraversion"],
@@ -19,9 +22,12 @@ const scoreFields = [
   ["Self-Transcendence", "self_transcendence"],
 ];
 
+const scoreFields = [...technicalFields, ...personalityFields];
+
 export default function ResumeUpload({ onApplyScores = null }) {
   const [file, setFile] = useState(null);
-  const [status, setStatus] = useState("Upload a PDF or DOCX resume to score it.");
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState("Upload a PDF or DOCX resume to estimate scores.");
   const [result, setResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -30,9 +36,14 @@ export default function ResumeUpload({ onApplyScores = null }) {
       setStatus("Choose a PDF or DOCX file first.");
       return;
     }
+    if (!consent) {
+      setStatus("Please check the consent box before sending resume text to Google Gemini.");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("consent", "true");
 
     setIsSubmitting(true);
     setStatus("Parsing resume...");
@@ -78,10 +89,11 @@ export default function ResumeUpload({ onApplyScores = null }) {
           <p className="text-xs font-semibold uppercase tracking-[0.35em] text-indigo-600">
             Resume Scan
           </p>
-          <h2 className="text-3xl font-bold text-gray-900">Score a resume before predicting a role</h2>
+          <h2 className="text-3xl font-bold text-gray-900">Estimate resume scores for career suggestions</h2>
           <p className="max-w-2xl text-sm text-gray-600">
-            Upload a PDF or DOCX file and the backend will extract text, call Gemini, and return
-            the 14 skill scores used by the prediction pipeline.
+            Upload a PDF or DOCX file (max 5 MB). With your consent, extracted text is sent
+            externally to Google Gemini AI to estimate 4 technical skills and 10 unvalidated
+            personality/values dimensions for informational career suggestions.
           </p>
         </div>
 
@@ -99,35 +111,70 @@ export default function ResumeUpload({ onApplyScores = null }) {
           <button
             type="button"
             onClick={handleUpload}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !consent}
             className="rounded-2xl bg-black px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Parsing..." : "Parse resume"}
           </button>
         </div>
 
+        <label className="mt-4 flex items-start gap-2.5 rounded-2xl border border-gray-200 bg-gray-50 p-3.5 text-xs text-gray-700">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5 rounded border-gray-300"
+          />
+          <span>
+            I consent to sending extracted text from this file externally to Google Gemini AI for
+            one-time estimation. External API processing is subject to Google Gemini&apos;s data
+            usage terms; neither the uploaded file nor extracted text is stored by this application.
+          </span>
+        </label>
+
         <p className="mt-4 text-sm text-gray-600">{status}</p>
 
         {result ? (
-          <div className="mt-8">
+          <div className="mt-8 space-y-6">
             {typeof onApplyScores === "function" ? (
-              <div className="mb-4 flex justify-end">
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={applyScoresToForm}
                   className="rounded-xl border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50"
                 >
-                  Apply parsed scores to inputs
+                  Apply estimated scores to inputs
                 </button>
               </div>
             ) : null}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {scoreFields.map(([label, key]) => (
-                <div key={key} className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500">{label}</p>
-                  <p className="mt-2 text-2xl font-bold text-gray-900">{Number(result[key]).toFixed(1)}</p>
-                </div>
-              ))}
+            <div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-gray-500">
+                Technical &amp; Communication Estimates
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {technicalFields.map(([label, key]) => (
+                  <div key={key} className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500">{label}</p>
+                    <p className="mt-2 text-2xl font-bold text-gray-900">{Number(result[key]).toFixed(1)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.25em] text-amber-700">
+                Personality &amp; Values (Unvalidated AI Estimates)
+              </p>
+              <p className="mb-3 text-xs text-gray-500">
+                Inferred from resume wording by an LLM; not a validated psychometric assessment.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                {personalityFields.map(([label, key]) => (
+                  <div key={key} className="rounded-2xl border border-amber-200/70 bg-amber-50/40 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-600">{label}</p>
+                    <p className="mt-2 text-2xl font-bold text-gray-900">{Number(result[key]).toFixed(1)}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ) : null}

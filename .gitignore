@@ -17,6 +17,8 @@ app.db
 
 # Environment
 .env
+.env*.local
+docs/p1/scratch/
 
 # OS
 .DS_Store

@@ -40,7 +40,13 @@ ROLE_MAPPING: dict[int, str] = {
 
 # --- Phase 2 additions ---
 GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+GEMINI_TIMEOUT_MS: int = 15_000           # 15 seconds
 MAX_RESUME_BYTES: int = 5 * 1024 * 1024   # 5 MB
+MAX_PDF_PAGES: int = 20
+MAX_DOCX_ZIP_ENTRIES: int = 200
+MAX_DOCX_UNCOMPRESSED_BYTES: int = 20 * 1024 * 1024  # 20 MB
+MAX_DOCX_PARAGRAPHS: int = 2_000
+MAX_EXTRACTED_TEXT_CHARS: int = 50_000
 MAX_RESUME_VERSIONS_PER_WORKSPACE: int = 10
 
 # --- Scale normalization constants ---

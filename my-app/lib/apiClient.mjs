@@ -553,9 +553,10 @@ export function createApiClient({
     );
   }
 
-  async function parseResume(file) {
+  async function parseResume(file, consent = false) {
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("consent", consent ? "true" : "false");
     return requestJson(
       "/parse-resume",
       {

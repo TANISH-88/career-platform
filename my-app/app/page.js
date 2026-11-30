@@ -56,7 +56,10 @@ export default function Home() {
         </button>
 
         <p className="mt-4 text-xl font-semibold">
-          {result || "No input provided"}
+          {result ? `Suggested Career Role: ${result}` : "No input provided"}
+        </p>
+        <p className="mt-1 text-xs text-gray-500">
+          Career outputs are informational suggestions, not definitive assessments.
         </p>
 
         <p className="mt-3 text-sm text-gray-500">

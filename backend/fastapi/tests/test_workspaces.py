@@ -402,6 +402,7 @@ def test_resume_version_upload_limits_and_rate_limiting(workspace_client):
         client.post(
             "/parse-resume",
             files={"file": ("r1.pdf", b"%PDF", "application/pdf")},
+            data={"consent": "true"},
         ).status_code
         == 200
     )
@@ -409,6 +410,7 @@ def test_resume_version_upload_limits_and_rate_limiting(workspace_client):
         client.post(
             "/parse-resume",
             files={"file": ("r2.pdf", b"%PDF", "application/pdf")},
+            data={"consent": "true"},
         ).status_code
         == 200
     )
@@ -416,6 +418,7 @@ def test_resume_version_upload_limits_and_rate_limiting(workspace_client):
         client.post(
             "/parse-resume",
             files={"file": ("r3.pdf", b"%PDF", "application/pdf")},
+            data={"consent": "true"},
         ).status_code
         == 429
     )
