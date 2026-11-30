@@ -1,0 +1,223 @@
+"""PostgreSQL integration tests covering Alembic migrations, auth, concurrent
+refresh rotation, workspace isolation, and resume persistence/deletion.
+
+Runs against a real PostgreSQL instance when ``TEST_POSTGRES_URL`` is set
+(e.g. in the GitHub Actions ``postgres-integration`` service-container job).
+"""
+
+from __future__ import annotations
+
+import os
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import inspect, text
+
+from app.config.constants import ALL_FEATURES
+from app.config.settings import reset_ephemeral_jwt_secret
+from app.db.engine import create_db_engine
+from app.db.models import ResumeVersion
+from app.db.session import create_session_factory, get_db
+from app.main import app
+from app.services.rate_limiter import InMemoryRateLimiter
+
+POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL", "").strip()
+
+pytestmark = pytest.mark.skipif(
+    not POSTGRES_URL,
+    reason="TEST_POSTGRES_URL is not set; skipping PostgreSQL integration tests.",
+)
+
+
+def _alembic_config(db_url: str) -> Config:
+    backend_dir = Path(__file__).resolve().parents[1]
+    cfg = Config(str(backend_dir / "alembic.ini"))
+    cfg.set_main_option("script_location", str(backend_dir / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", db_url)
+    return cfg
+
+
+@pytest.fixture()
+def pg_client(monkeypatch):
+    """Reset PostgreSQL public schema, run all Alembic migrations, and wire FastAPI app."""
+    assert POSTGRES_URL.startswith("postgresql"), f"Expected PostgreSQL URL, got {POSTGRES_URL}"
+
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    monkeypatch.setenv("DATABASE_URL", POSTGRES_URL)
+    monkeypatch.setenv("JWT_SECRET", "pg-integration-test-secret-32bytes!")
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-pg-test-key")
+    monkeypatch.setenv("MLFLOW_ENABLED", "false")
+    reset_ephemeral_jwt_secret()
+
+    bootstrap_engine = create_db_engine(POSTGRES_URL)
+    with bootstrap_engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+    bootstrap_engine.dispose()
+
+    command.upgrade(_alembic_config(POSTGRES_URL), "head")
+
+    engine = create_db_engine(POSTGRES_URL)
+    session_factory = create_session_factory(engine)
+
+    def _override_get_db():
+        db = session_factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = _override_get_db
+    with TestClient(app) as client:
+        app.state.db_engine = engine
+        app.state.db_session_factory = session_factory
+        app.state.auth_rate_limiter = InMemoryRateLimiter(max_requests=100, window_seconds=60)
+        app.state.login_email_rate_limiter = InMemoryRateLimiter(max_requests=100, window_seconds=60)
+        app.state.resume_rate_limiter = InMemoryRateLimiter(max_requests=100, window_seconds=60)
+        yield client, engine, session_factory
+
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+
+def test_alembic_migrations_create_expected_postgresql_schema(pg_client):
+    _, engine, _ = pg_client
+    inspector = inspect(engine)
+    assert engine.dialect.name == "postgresql"
+    tables = set(inspector.get_table_names())
+    assert {
+        "alembic_version",
+        "users",
+        "refresh_tokens",
+        "workspaces",
+        "prediction_history",
+        "resume_versions",
+    }.issubset(tables)
+
+
+def test_postgres_auth_and_concurrent_refresh_rotation(pg_client):
+    client, engine, _ = pg_client
+    assert engine.dialect.name == "postgresql"
+
+    reg = client.post(
+        "/auth/register",
+        json={"email": "pguser@example.com", "password": "StrongPassword123!"},
+    )
+    assert reg.status_code == 201
+    access_token = reg.json()["access_token"]
+    refresh_cookie = reg.cookies.get("refresh_token")
+    assert refresh_cookie
+
+    me = client.get("/auth/me", headers={"Authorization": f"Bearer {access_token}"})
+    assert me.status_code == 200
+    assert me.json()["email"] == "pguser@example.com"
+
+    # Concurrent refresh rotation against PostgreSQL (SELECT ... FOR UPDATE + atomic UPDATE)
+    def attempt_refresh(cookie_val: str) -> int:
+        with TestClient(app) as c:
+            c.cookies.set("refresh_token", cookie_val)
+            resp = c.post("/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
+            return resp.status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        statuses = sorted(pool.map(attempt_refresh, [refresh_cookie, refresh_cookie]))
+
+    assert statuses == [200, 401]
+
+
+def test_postgres_workspace_isolation_resume_persistence_and_deletion(pg_client, monkeypatch):
+    client, engine, session_factory = pg_client
+    assert engine.dialect.name == "postgresql"
+
+    # Register User A and User B
+    a_reg = client.post(
+        "/auth/register",
+        json={"email": "owner@example.com", "password": "StrongPassword123!"},
+    )
+    assert a_reg.status_code == 201
+    a_headers = {"Authorization": f"Bearer {a_reg.json()['access_token']}"}
+
+    b_reg = client.post(
+        "/auth/register",
+        json={"email": "other@example.com", "password": "StrongPassword123!"},
+    )
+    assert b_reg.status_code == 201
+    b_headers = {"Authorization": f"Bearer {b_reg.json()['access_token']}"}
+
+    # User A creates a workspace
+    ws = client.post("/workspaces", json={"title": "PG Career WS"}, headers=a_headers)
+    assert ws.status_code == 201
+    ws_id = ws.json()["id"]
+
+    # User B cannot access User A's workspace
+    assert client.get(f"/workspaces/{ws_id}", headers=b_headers).status_code == 404
+
+    # Mock resume extraction to avoid external Gemini network calls in CI
+    fake_parsed = {
+        "computer_architecture": 7.0,
+        "programming_skills": 9.0,
+        "project_management": 8.0,
+        "communication_skills": 8.0,
+        "openness": 7.5,
+        "conscientiousness": 8.0,
+        "extraversion": 6.0,
+        "agreeableness": 7.0,
+        "emotional_range": 4.0,
+        "conversation": 7.0,
+        "openness_to_change": 6.5,
+        "hedonism": 5.0,
+        "self_enhancement": 7.0,
+        "self_transcendence": 6.0,
+    }
+    ordered_scores = [8.0] * len(ALL_FEATURES)
+    monkeypatch.setattr(
+        "app.routes.workspaces.extract_and_score_resume",
+        lambda **kwargs: (fake_parsed, ordered_scores),
+    )
+
+    # Upload resume version with explicit consent
+    up = client.post(
+        f"/workspaces/{ws_id}/resume-versions",
+        headers=a_headers,
+        files={"file": ("secret_cv_name.pdf", b"%PDF-1.4 synthetic", "application/pdf")},
+        data={"consent": "true"},
+    )
+    assert up.status_code == 201
+    version_id = up.json()["id"]
+    assert up.json()["version_number"] == 1
+    assert up.json()["predicted_role"]
+
+    # Verify PostgreSQL row persists derived data only (no raw bytes/filename/plaintext)
+    with session_factory() as db:
+        row = db.query(ResumeVersion).filter(ResumeVersion.id == version_id).one()
+        assert row.workspace_id == ws_id
+        assert len(row.parsed_skills) == len(ALL_FEATURES)
+        assert not hasattr(row, "raw_bytes")
+        assert not hasattr(row, "filename")
+        assert not hasattr(row, "extracted_text")
+
+    # User B cannot list or delete User A's resume versions
+    assert client.get(f"/workspaces/{ws_id}/resume-versions", headers=b_headers).status_code == 404
+    assert (
+        client.delete(
+            f"/workspaces/{ws_id}/resume-versions/{version_id}", headers=b_headers
+        ).status_code
+        == 404
+    )
+
+    # User A lists and deletes the resume version from PostgreSQL
+    listed = client.get(f"/workspaces/{ws_id}/resume-versions", headers=a_headers)
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+
+    deleted = client.delete(f"/workspaces/{ws_id}/resume-versions/{version_id}", headers=a_headers)
+    assert deleted.status_code == 204
+
+    listed_after = client.get(f"/workspaces/{ws_id}/resume-versions", headers=a_headers)
+    assert listed_after.status_code == 200
+    assert listed_after.json() == []

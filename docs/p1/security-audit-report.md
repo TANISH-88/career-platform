@@ -2,7 +2,7 @@
 
 **Audit Scope:** Security and privacy audit against `main` (`2ed4395`, which merged P1 PR #4) and hardening on `p1/security-hardening`.  
 **Baseline Commit:** `2ed4395` (`Merge pull request #4 from TANISH-88/p1/accounts`).  
-**Updated Status:** Corrections applied to AUD-06 and AUD-10 reflecting merged `main` state; security hardening implementations tracked under P1 Hardening Part A.
+**Updated Status:** Corrections applied to AUD-06 and AUD-10 reflecting merged `main` state; security hardening implementations tracked under P1 Hardening Part A and Part B.
 
 ---
 
@@ -18,8 +18,17 @@
 | **AUD-06** | **Medium** | Docker Proxy Headers | **CLOSED (Resolved on `main`)** | **Correction:** `infra/docker/Dockerfile.backend` on `main` (`2ed4395`) already specifies: `CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips \"${FORWARDED_ALLOW_IPS:-127.0.0.1}\""]`. Verified present on commit `2ed4395`. |
 | **AUD-07** | **Medium** | Prediction / Personality Framing | **RESOLVED (Part A)** | Inferred personality/values scores explicitly labeled as "Unvalidated AI Estimates" with amber styling and disclaimer. Career predictions framed as informational suggestions rather than definitive assessments across all frontend views. |
 | **AUD-08** | **Low** | Live DOCX Verification Evidence | **RESOLVED (Part A)** | Live end-to-end verification executed against live Gemini API using synthetic DOCX file (`synthetic_resume.docx`, 36,856 bytes), confirming 200 OK and 14 valid scores. |
-| **AUD-09** | **Low** | PostgreSQL Migrations | **DEFERRED (Part B)** | PostgreSQL migration efficiency and integration tests scheduled for Part B. |
+| **AUD-09** | **Low** | PostgreSQL Migrations | **RESOLVED (Part B)** | Alembic migrations verified against PostgreSQL 16 in GitHub Actions service-container CI job. `psycopg2-binary==2.9.10` added. `batch_alter_table` usage left as-is (safe on PostgreSQL; only SQLite rewrite concern). |
 | **AUD-10** | **Low** | Main Branch Drift | **CLOSED (Resolved on `main`)** | **Correction:** `ResumeParser.__init__` on `main` (`2ed4395`) does NOT call `load_dotenv()`. The `PYTEST_CURRENT_TEST` environment guard in `backend/fastapi/app/main.py` is fully merged into `main`. Zero drift remains. |
+
+**Part B additional findings resolved (AUD-11 through AUD-14):**
+
+| ID | Severity | Area | Status | Summary |
+|---|---|---|---|---|
+| **AUD-11** | **Medium** | Async Server Safety | **RESOLVED (Part B)** | `extract_and_score_resume` (synchronous PDF/DOCX parsing and Gemini SDK call) was called directly from async route handlers, blocking the event loop under load. Wrapped in `run_in_threadpool` on both upload routes. |
+| **AUD-12** | **Medium** | Pre-multipart Body Limit | **RESOLVED (Part B)** | No HTTP body size limit was enforced before multipart parsing; large streaming bodies could exhaust memory before the application-layer 5 MB check. `RequestBodyLimitMiddleware` now enforces `MAX_REQUEST_BODY_BYTES` via Content-Length fast-reject and in-band streaming guard before multipart parsing begins. |
+| **AUD-13** | **Low** | Gemini Free-Tier Data Disclosure | **RESOLVED (Part B)** | Consent notices did not disclose that Google's free-tier API may use submitted data to improve its models. Both consent checkboxes and `README.md` now include an explicit free-tier data usage warning advising against uploading sensitive PII. |
+| **AUD-14** | **Low** | M3 Holdout Over-triggering | **RESOLVED (Part B)** | The `m3-candidate.yml` workflow included `backend/fastapi/app/services/**` and `constants.py` as trigger paths, causing holdout evaluations to fire on unrelated security hardening commits (run `46421656105` was triggered this way). These paths are removed; only ML pipeline and data changes now trigger holdout re-evaluation. |
 
 ---
 

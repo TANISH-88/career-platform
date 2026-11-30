@@ -217,8 +217,11 @@ export default function WorkspaceResumeVersions({
             />
             <span>
               I consent to sending extracted text from this file externally to Google Gemini AI for
-              one-time estimation. External API processing is subject to Google Gemini&apos;s data
-              usage terms; neither the uploaded file nor extracted text is retained in the database.
+              one-time estimation. <strong>Google&apos;s free-tier API may use submitted data to improve
+              its models. Do not upload files containing sensitive personal information
+              (SSN, banking details, medical records, passwords, or PII beyond a standard resume).</strong>{" "}
+              External API processing is subject to Google Gemini&apos;s data usage terms;
+              neither the uploaded file nor extracted text is retained in the database.
             </span>
           </label>
         </form>

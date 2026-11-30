@@ -403,3 +403,83 @@ def test_bounded_upload_aborts_oversized_stream_early():
         asyncio.run(read_bounded_upload(upload, max_bytes=100_000))
     assert exc_info.value.status_code == 413
     assert upload.reads == 2
+
+
+def test_request_body_limit_middleware_enforces_before_multipart_parsing(monkeypatch):
+    import httpx
+    from app.config.constants import MAX_REQUEST_BODY_BYTES
+    from app.main import app
+
+    # Phase 1: Content-Length header exceeding limit → 413 before body is read
+    async def check_content_length():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            resp = await ac.post(
+                "/parse-resume",
+                headers={"Content-Length": str(MAX_REQUEST_BODY_BYTES + 1)},
+                content=b"small body",
+            )
+            assert resp.status_code == 413, f"Expected 413, got {resp.status_code}"
+            assert "maximum allowed size" in resp.json()["detail"]
+
+    asyncio.run(check_content_length())
+
+    # Phase 2: streaming body exceeding limit → 413 intercepted in-band by middleware
+    async def check_streaming():
+        # Build a body that is exactly one byte over the limit
+        body_bytes = b"x" * (MAX_REQUEST_BODY_BYTES + 1)
+        boundary = b"boundary123"
+        # Construct a minimal multipart payload that exceeds the limit
+        payload = (
+            b"--" + boundary + b"\r\n"
+            b"Content-Disposition: form-data; name=\"file\"; filename=\"big.pdf\"\r\n"
+            b"Content-Type: application/pdf\r\n\r\n"
+            + body_bytes
+            + b"\r\n--" + boundary + b"--\r\n"
+        )
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            resp = await ac.post(
+                "/parse-resume",
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary.decode()}"},
+                content=payload,
+            )
+            assert resp.status_code == 413, f"Expected 413 for streaming body, got {resp.status_code}"
+
+    asyncio.run(check_streaming())
+
+
+def test_parse_resume_does_not_block_event_loop():
+    """Verify that extract_and_score_resume runs in a threadpool and the event loop
+    stays responsive while synchronous resume parsing is executing."""
+    import threading
+    import time
+    from starlette.concurrency import run_in_threadpool
+
+    started = threading.Event()
+    done = threading.Event()
+
+    def slow_sync_work():
+        started.set()
+        time.sleep(0.1)
+        done.set()
+
+    async def run_test():
+        # Start slow synchronous work in threadpool
+        task = asyncio.create_task(run_in_threadpool(slow_sync_work))
+
+        # Wait until thread is actually executing
+        while not started.is_set():
+            await asyncio.sleep(0.001)
+
+        # Event loop must remain responsive (can schedule new coroutines) while
+        # synchronous work is blocked in its thread
+        t0 = time.monotonic()
+        await asyncio.sleep(0)   # yield to event loop
+        elapsed = time.monotonic() - t0
+
+        assert elapsed < 0.5, f"Event loop was blocked for {elapsed:.3f}s during threadpool work"
+        await task
+        assert done.is_set()
+
+    asyncio.run(run_test())

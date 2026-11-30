@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.schemas.resume import ParsedResumeResponse
 from app.services.rate_limiter import rate_limit_resume
@@ -34,7 +35,8 @@ async def parse_resume(
 
     try:
         file_bytes = await read_bounded_upload(file)
-        parsed, _ = extract_and_score_resume(
+        parsed, _ = await run_in_threadpool(
+            extract_and_score_resume,
             file_bytes=file_bytes,
             filename=file.filename,
             content_type=file.content_type,
