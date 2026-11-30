@@ -1,6 +1,6 @@
 # P2 Part A: Skill-Gap Architecture
 
-**Status:** Architecture proposal only. No application code, database migrations, model changes, deployments, or evaluation workflows are included.
+**Status:** Approved architecture; P2 Part B implementation is recorded below. Part C resume matching remains deferred.
 
 **Baseline:** `main` at `d242280`. P2 work is on `p2/skill-gap`.
 
@@ -193,3 +193,35 @@ Add a **Skill Gap** section to the existing workspace detail page (`/workspaces/
 - Run migration up/down and foreign-key, uniqueness, check-constraint, and cascade/`SET NULL` tests on SQLite and PostgreSQL integration CI.
 - Test browser flows for independent role selection, opt-in and candidate review, state changes, version display, and deletion behavior.
 - Keep `test_feature_mapper.py`'s 14-value contract and current prediction/serving parity checks unchanged.
+
+## 11. Part B implementation and verification
+
+Part B publishes `skill_catalog_2026_1.json` as catalog version `2026.1`. It covers all 16 selectable roles with 49 stable skills, 50 source records, and 192 role-skill requirements. This release imports O*NET 31.0 only. ESCO 1.2.1 remains a researched source for a possible future release; no ESCO concepts are claimed as imported or mapped in this catalog.
+
+The catalog uses the six highest unsuppressed O*NET Essential Skills importance (`IM`) values for each role and six distinct hot/in-demand software examples where available. Essential Skills use the recorded O*NET `IM` value as their raw weight; curated software examples use raw weight `1.0`, as documented in the catalog curation metadata. Raw weights are normalized per role to a deterministic total of `1.0`. Every role and skill source record carries the release, source URI, license, attribution, and modification notes.
+
+The migration adds normalized catalog-version, role, skill, source, role-requirement, workspace catalog-binding, selected-role, and workspace-skill-state tables. Startup seeds published JSON catalog releases only after the migration schema exists. Seeding is repeatable, validates all role labels against `ROLE_MAPPING`, and rejects changed content under an already-published version checksum.
+
+Implemented API surface:
+
+- Public catalog reads: `GET /skill-catalog`, `GET /career-roles`, and `GET /career-roles/{role_id}/skills`, each accepting an optional catalog `version`.
+- Authenticated workspace operations: `GET`/`PUT /workspaces/{workspace_id}/career-roles`; `GET /workspaces/{workspace_id}/skills`; `PUT`/`DELETE /workspaces/{workspace_id}/skills/{skill_id}`; and `GET /workspaces/{workspace_id}/skill-gaps?role_id=...`.
+- Workspace role selections and skill states are independent of ML predictions. Workspace endpoints enforce ownership; a workspace is pinned to the current catalog release on first use.
+- Gap responses partition required skills into `existing`, `learning`, and computed `missing`; they include plain counts, normalized weights, and weighted percentages. Only `existing` contributes to weighted coverage.
+
+The Skill Gap workspace section supports independent role selection, manual `existing`/`learning` state changes and deletion, weighted coverage, plain counts, and visible catalog source/license details. Resume-derived matching, candidate persistence, and any upload-flow changes remain out of scope for Part B and are deferred to Part C.
+
+Verification completed locally:
+
+| Check | Result |
+|---|---|
+| Backend suite | 93 passed, 4 skipped; PostgreSQL cases skipped locally because `TEST_POSTGRES_URL` is unset. |
+| SQLite catalog migration, seeding, and workspace tests | Passed. |
+| Frontend tests | 12 passed. |
+| Next.js production build | Passed; emitted existing stale browser-data warnings. |
+| ML training regression tests | 17 passed. |
+| Serving parity | Passed; zero probability difference and zero top-1 mismatches. |
+| Ruff CI rule set | Passed. |
+| ML-training requirements dry-run | Passed. |
+
+PostgreSQL integration execution is pending GitHub CI because no local PostgreSQL service is available. Docker-based local validation was unavailable because the Docker daemon was stopped. No holdout evaluation, candidate training, ML pipeline change, deployment, or merge was performed as part of Part B.

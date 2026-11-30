@@ -7,11 +7,22 @@ from sqlalchemy import select
 from app.config.constants import MAX_RESUME_BYTES, MAX_RESUME_VERSIONS_PER_WORKSPACE
 from app.db.base import Base
 from app.db.engine import create_db_engine
-from app.db.models import Prediction, ResumeVersion, SkillProfile
+from app.db.models import (
+    CareerRole,
+    Prediction,
+    ResumeVersion,
+    RoleSkillRequirement,
+    SkillCatalogVersion,
+    SkillProfile,
+    WorkspaceCatalogBinding,
+    WorkspaceSkillState,
+    WorkspaceTargetRole,
+)
 from app.db.session import create_session_factory
 from app.main import app
 from app.schemas.resume import ParsedResumeResponse
 from app.services.rate_limiter import InMemoryRateLimiter
+from app.services.skill_catalog_seed import seed_skill_catalogs
 
 SAMPLE_UI_VALUES = [7.0, 8.0, 6.0, 7.0, 6.5, 7.0, 5.5, 6.0, 5.0, 6.0, 6.5, 4.5, 6.0, 6.5]
 
@@ -30,6 +41,8 @@ def workspace_client(monkeypatch):
         app.state.db_engine.dispose()
         app.state.db_engine = engine
         app.state.db_session_factory = session_factory
+        with session_factory() as db:
+            seed_skill_catalogs(db)
         app.state.auth_rate_limiter = InMemoryRateLimiter(max_requests=50, window_seconds=60)
         app.state.login_email_rate_limiter = InMemoryRateLimiter(max_requests=50, window_seconds=60)
         app.state.resume_rate_limiter = InMemoryRateLimiter(max_requests=50, window_seconds=60)
@@ -72,6 +85,160 @@ def test_workspace_isolation_returns_404_for_other_user(workspace_client):
         == 404
     )
     assert client.delete(f"/workspaces/{ws_id}", headers=headers_b).status_code == 404
+
+
+def test_skill_gap_catalog_selection_shared_skills_and_weighted_coverage(workspace_client):
+    client, session_factory = workspace_client
+    owner_headers = _register_and_login(client, "skillgap-owner@example.com")
+    other_headers = _register_and_login(client, "skillgap-other@example.com")
+    workspace = client.post(
+        "/workspaces",
+        json={"name": "Independent Career Targets"},
+        headers=owner_headers,
+    ).json()
+    workspace_id = workspace["id"]
+
+    catalog_roles = client.get("/career-roles")
+    assert catalog_roles.status_code == 200
+    assert catalog_roles.json()["catalog_version"] == "2026.1"
+    assert len(catalog_roles.json()["roles"]) == 16
+    assert {role["source"]["match_kind"] for role in catalog_roles.json()["roles"]} == {
+        "direct",
+        "proxy",
+    }
+
+    catalog = client.get("/skill-catalog")
+    assert catalog.status_code == 200
+    assert catalog.json()["version"] == "2026.1"
+    assert all(skill["kind"] in {"technical", "professional"} for skill in catalog.json()["skills"])
+    assert all(skill["sources"] for skill in catalog.json()["skills"])
+
+    selected_before_prediction = client.get(
+        f"/workspaces/{workspace_id}/career-roles",
+        headers=owner_headers,
+    )
+    assert selected_before_prediction.status_code == 200
+    assert selected_before_prediction.json()["roles"] == []
+
+    selected = client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": ["api-specialist", "database-administrator"]},
+        headers=owner_headers,
+    )
+    assert selected.status_code == 200
+    assert {role["id"] for role in selected.json()["roles"]} == {
+        "api-specialist",
+        "database-administrator",
+    }
+    assert client.get(f"/workspaces/{workspace_id}/history", headers=owner_headers).json() == []
+    assert client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": ["api-specialist", "api-specialist"]},
+        headers=owner_headers,
+    ).status_code == 422
+    assert client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": ["unsupported-role"]},
+        headers=owner_headers,
+    ).status_code == 422
+
+    api_skills = client.get("/career-roles/api-specialist/skills").json()["skills"]
+    database_skills = client.get("/career-roles/database-administrator/skills").json()["skills"]
+    assert len(api_skills) == 12
+    assert len(database_skills) == 12
+    api_ids = {skill["id"] for skill in api_skills}
+    database_ids = {skill["id"] for skill in database_skills}
+    shared_ids = api_ids & database_ids
+    api_only_ids = api_ids - database_ids
+    assert shared_ids
+    assert api_only_ids
+
+    shared_skill_id = sorted(shared_ids)[0]
+    learning_skill_id = sorted(api_only_ids)[0]
+    assert client.put(
+        f"/workspaces/{workspace_id}/skills/{shared_skill_id}",
+        json={"state": "existing"},
+        headers=owner_headers,
+    ).status_code == 200
+    assert client.put(
+        f"/workspaces/{workspace_id}/skills/{learning_skill_id}",
+        json={"state": "learning"},
+        headers=owner_headers,
+    ).status_code == 200
+
+    api_gap = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": "api-specialist"},
+        headers=owner_headers,
+    )
+    assert api_gap.status_code == 200
+    api_gap_data = api_gap.json()
+    assert api_gap_data["counts"] == {
+        "existing": 1,
+        "learning": 1,
+        "missing": 10,
+        "total": 12,
+    }
+    assert api_gap_data["weights"]["total"] == 1
+    assert (
+        api_gap_data["weighted_coverage_pct"]
+        + api_gap_data["weighted_learning_pct"]
+        + api_gap_data["weighted_missing_pct"]
+    ) == pytest.approx(100.0)
+    expected_coverage = next(
+        skill["weight"] for skill in api_skills if skill["id"] == shared_skill_id
+    ) * 100
+    assert api_gap_data["weighted_coverage_pct"] == pytest.approx(expected_coverage)
+
+    database_gap = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": "database-administrator"},
+        headers=owner_headers,
+    )
+    assert database_gap.status_code == 200
+    assert database_gap.json()["counts"]["existing"] == 1
+    assert database_gap.json()["counts"]["learning"] == 0
+
+    inventory = client.get(f"/workspaces/{workspace_id}/skills", headers=owner_headers)
+    assert inventory.status_code == 200
+    assert {skill["state"] for skill in inventory.json()["skills"]} == {"existing", "learning"}
+
+    assert client.get(
+        f"/workspaces/{workspace_id}/career-roles",
+        headers=other_headers,
+    ).status_code == 404
+    assert client.put(
+        f"/workspaces/{workspace_id}/skills/{shared_skill_id}",
+        json={"state": "learning"},
+        headers=other_headers,
+    ).status_code == 404
+
+    with session_factory() as db:
+        assert db.scalars(select(SkillCatalogVersion)).all()
+        assert len(db.scalars(select(CareerRole)).all()) == 16
+        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 192
+        assert len(db.scalars(select(WorkspaceTargetRole)).all()) == 2
+        assert len(db.scalars(select(WorkspaceSkillState)).all()) == 2
+        assert seed_skill_catalogs(db).version == "2026.1"
+        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 192
+
+    assert client.delete(f"/workspaces/{workspace_id}", headers=owner_headers).status_code == 204
+    with session_factory() as db:
+        assert db.scalars(
+            select(WorkspaceCatalogBinding).where(
+                WorkspaceCatalogBinding.workspace_id == workspace_id
+            )
+        ).all() == []
+        assert db.scalars(
+            select(WorkspaceTargetRole).where(
+                WorkspaceTargetRole.workspace_id == workspace_id
+            )
+        ).all() == []
+        assert db.scalars(
+            select(WorkspaceSkillState).where(
+                WorkspaceSkillState.workspace_id == workspace_id
+            )
+        ).all() == []
 
 
 def test_workspace_predict_history_and_delete_cascade(workspace_client):

@@ -1,4 +1,35 @@
 from app.db.base import Base
-from app.db.models import Prediction, RefreshToken, SkillProfile, User, Workspace
+from app.db.models import (
+    CareerRole,
+    Prediction,
+    RefreshToken,
+    RoleSkillRequirement,
+    RoleSourceRecord,
+    Skill,
+    SkillCatalogVersion,
+    SkillProfile,
+    SkillSourceRecord,
+    User,
+    Workspace,
+    WorkspaceCatalogBinding,
+    WorkspaceSkillState,
+    WorkspaceTargetRole,
+)
 
-__all__ = ["Base", "User", "RefreshToken", "Workspace", "SkillProfile", "Prediction"]
+__all__ = [
+    "Base",
+    "User",
+    "RefreshToken",
+    "Workspace",
+    "SkillProfile",
+    "Prediction",
+    "SkillCatalogVersion",
+    "CareerRole",
+    "Skill",
+    "RoleSourceRecord",
+    "SkillSourceRecord",
+    "RoleSkillRequirement",
+    "WorkspaceCatalogBinding",
+    "WorkspaceTargetRole",
+    "WorkspaceSkillState",
+]

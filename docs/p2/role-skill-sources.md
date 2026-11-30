@@ -1,8 +1,12 @@
 # P2 Role-Skill Source Research
 
-**Status:** Research for architecture review; these are source-backed profile mappings and candidate skill anchors, not a published catalog or final ranking.
+**Status:** Source research and implementation record for catalog `2026.1`; the role mappings and skill anchors are now published as a versioned catalog with explicit curation and attribution.
 
-The current ML service defines 16 display labels in `ROLE_MAPPING`. This document preserves all 16 as user-selectable roles. `role_id` values below are proposed stable application keys; they must not be derived from the ML class index.
+Catalog `2026.1` imports O*NET 31.0 only. It includes all 16 roles, 49 skills, 50 source records, and 192 role-skill requirements. ESCO 1.2.1 was reviewed during architecture research but is not imported in this release; the catalog does not claim unverified ESCO concept mappings.
+
+For each role, the release selects six highest unsuppressed Essential Skills by O*NET Importance (`IM`) and six distinct hot/in-demand software examples where available. O*NET `IM` values are the raw weights for Essential Skills. Curated software examples use a raw weight of `1.0`, recorded as `curated_equal_technology_example_v1`; all raw weights are normalized per role to sum to `1.0`. This is a transparent initial weighting policy, not a claim that the source ranks software examples by importance.
+
+The current ML service defines 16 display labels in `ROLE_MAPPING`. This document preserves all 16 as user-selectable roles. The published `role_id` values below are stable application keys; they are not derived from the ML class index.
 
 ## Source releases, licenses, and use
 

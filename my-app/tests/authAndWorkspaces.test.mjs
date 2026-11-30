@@ -604,3 +604,41 @@ test("anonymous parseResume sends explicit consent flag and omits Authorization 
   assert.equal(parsed.programming_skills, 8.0);
   assert.equal(seenConsent, "true");
 });
+
+test("Skill Gap client methods use the catalog and authenticated workspace routes", async () => {
+  const calls = [];
+  const mockFetch = async (url, opts = {}) => {
+    calls.push({ url, method: opts.method, body: opts.body, headers: new Headers(opts.headers || {}) });
+    return url.endsWith("/skills/skill-id") && opts.method === "DELETE"
+      ? jsonResponse(204, null)
+      : jsonResponse(200, { ok: true });
+  };
+  const client = createApiClient({ fetchImpl: mockFetch });
+
+  await client.getSkillCatalog("2026.1");
+  await client.listCareerRoles();
+  await client.getCareerRoleSkills("api-specialist");
+  await client.getWorkspaceCareerRoles("ws-1");
+  await client.setWorkspaceCareerRoles("ws-1", ["api-specialist"]);
+  await client.getWorkspaceSkills("ws-1");
+  await client.setWorkspaceSkillState("ws-1", "skill-id", "learning");
+  await client.getWorkspaceSkillGap("ws-1", "api-specialist");
+  await client.deleteWorkspaceSkillState("ws-1", "skill-id");
+
+  assert.deepEqual(
+    calls.map(({ url, method }) => [url, method]),
+    [
+      ["/api/skill-catalog?version=2026.1", "GET"],
+      ["/api/career-roles?version=current", "GET"],
+      ["/api/career-roles/api-specialist/skills?version=current", "GET"],
+      ["/api/workspaces/ws-1/career-roles", "GET"],
+      ["/api/workspaces/ws-1/career-roles", "PUT"],
+      ["/api/workspaces/ws-1/skills", "GET"],
+      ["/api/workspaces/ws-1/skills/skill-id", "PUT"],
+      ["/api/workspaces/ws-1/skill-gaps?role_id=api-specialist", "GET"],
+      ["/api/workspaces/ws-1/skills/skill-id", "DELETE"],
+    ]
+  );
+  assert.deepEqual(JSON.parse(calls[4].body), { role_ids: ["api-specialist"] });
+  assert.deepEqual(JSON.parse(calls[6].body), { state: "learning" });
+});

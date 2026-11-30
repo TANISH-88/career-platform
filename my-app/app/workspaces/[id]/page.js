@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Features from "../../components/Features";
+import SkillGap from "../../components/SkillGap";
 import WorkspaceResumeVersions from "../../components/WorkspaceResumeVersions";
 import { useAuth } from "../../components/AuthContext";
 import { ORDERED_SKILL_KEYS, valuesArrayToMap } from "../../../lib/continuePopupLogic.mjs";
@@ -239,6 +240,8 @@ export default function WorkspaceDetailPage() {
         onApplyScores={(mapped) => setValues((prev) => ({ ...prev, ...mapped }))}
         onWorkspaceDeleted={() => setNotFound(true)}
       />
+
+      <SkillGap workspaceId={workspaceId} api={api} />
 
       <Features values={values} setValues={setValues} />
 

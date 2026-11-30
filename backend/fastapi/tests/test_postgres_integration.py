@@ -21,7 +21,7 @@ from sqlalchemy import inspect, text
 from app.config.constants import ALL_FEATURES
 from app.config.settings import reset_ephemeral_jwt_secret
 from app.db.engine import create_db_engine
-from app.db.models import ResumeVersion
+from app.db.models import ResumeVersion, RoleSkillRequirement, WorkspaceSkillState, WorkspaceTargetRole
 from app.db.session import create_session_factory, get_db
 from app.main import app
 from app.services.rate_limiter import InMemoryRateLimiter
@@ -113,6 +113,15 @@ def test_alembic_migrations_create_expected_postgresql_schema(pg_client):
         "predictions",
         "skill_profiles",
         "resume_versions",
+        "skill_catalog_versions",
+        "career_roles",
+        "skills",
+        "role_source_records",
+        "skill_source_records",
+        "role_skill_requirements",
+        "workspace_catalog_bindings",
+        "workspace_target_roles",
+        "workspace_skill_states",
     }.issubset(tables)
 
 
@@ -225,3 +234,62 @@ def test_postgres_workspace_isolation_resume_persistence_and_deletion(pg_client,
     listed_after = client.get(f"/workspaces/{ws_id}/resume-versions", headers=a_headers)
     assert listed_after.status_code == 200
     assert listed_after.json() == []
+
+
+def test_postgres_skill_gap_persists_selection_and_weighted_progress(pg_client):
+    client, engine, session_factory = pg_client
+    assert engine.dialect.name == "postgresql"
+    login = _register_and_login(client, "skillgap-pg@example.com")
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    workspace = client.post(
+        "/workspaces",
+        json={"name": "PostgreSQL Skill Gap"},
+        headers=headers,
+    )
+    assert workspace.status_code == 201
+    workspace_id = workspace.json()["id"]
+
+    roles = client.get("/career-roles")
+    assert roles.status_code == 200
+    assert len(roles.json()["roles"]) == 16
+
+    selected = client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": ["api-specialist", "software-developer"]},
+        headers=headers,
+    )
+    assert selected.status_code == 200
+    assert {role["id"] for role in selected.json()["roles"]} == {
+        "api-specialist",
+        "software-developer",
+    }
+
+    requirements = client.get("/career-roles/api-specialist/skills").json()["skills"]
+    skill_id = requirements[0]["id"]
+    updated = client.put(
+        f"/workspaces/{workspace_id}/skills/{skill_id}",
+        json={"state": "existing"},
+        headers=headers,
+    )
+    assert updated.status_code == 200
+
+    gap = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": "api-specialist"},
+        headers=headers,
+    )
+    assert gap.status_code == 200
+    assert gap.json()["counts"] == {
+        "existing": 1,
+        "learning": 0,
+        "missing": 11,
+        "total": 12,
+    }
+    assert gap.json()["weighted_coverage_pct"] > 0
+    assert gap.json()["weights"]["total"] == 1
+
+    with session_factory() as db:
+        assert db.query(WorkspaceTargetRole).filter_by(workspace_id=workspace_id).count() == 2
+        assert db.query(WorkspaceSkillState).filter_by(workspace_id=workspace_id).count() == 1
+        assert db.query(RoleSkillRequirement).filter_by(role_id="api-specialist").count() == 12
