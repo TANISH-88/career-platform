@@ -1,7 +1,7 @@
 # P2 Part C Verification Report
 
 **Branch:** `p2/skill-gap`  
-**Status:** Implemented & verified locally; **2026.2 catalog kept in `draft` pending human review.**
+**Status:** Implemented, verified in live Chrome (`2026-12-04`), and **catalog `2026.2` approved & published** (`backend/fastapi/app/catalog/skill_catalog_2026_2.json`).
 
 ---
 
@@ -23,30 +23,31 @@ Part C completes resume-derived skill candidate matching, explicit user confirma
    - Confirmed candidates cannot silently overwrite manually tracked states (`409` conflict guard). Deleting a resume version or candidate removes candidate rows while keeping user-confirmed `workspace_skill_states` intact (converting provenance to `manual` and clearing `provenance_resume_version_id`).
 4. **Frontend UI & Client (`my-app/app/components/WorkspaceResumeVersions.jsx`, `SkillGap.jsx`, `lib/apiClient.mjs`):**
    - Separate unchecked local-matching consent toggle on resume upload, pending candidate review actions (`Confirm existing`, `Confirm learning`, `Dismiss`, `Delete`), and explicit deletion/provenance messaging.
-5. **2026.2 Draft Catalog (`docs/p2/catalog-draft/skill_catalog_2026_2.json`, `docs/p2/catalog-draft/README.md`):**
-   - Stored outside `backend/fastapi/app/catalog/` with `status: "draft"` and `curation.status: "pending_human_review"`. Runtime seeding rejects drafts; published API continues serving `2026.1` exclusively until human approval.
+5. **2026.2 Published Catalog (`backend/fastapi/app/catalog/skill_catalog_2026_2.json`):**
+   - Initially staged as `draft` in `docs/p2/catalog-draft/skill_catalog_2026_2.json` for human review, verified green on CI run [`47182823414`](https://github.com/TANISH-88/career-platform/actions/runs/47182823414) (commit `b4a4520`), then approved by project owner (`reviewed_by: "Tanish (Project Owner)"`, `reviewed_on: "2026-12-04"`) and published alongside immutable `2026.1` with unique version-scoped UUIDv5 source-record IDs.
+6. **Live Browser Verification ([browser-verification.md](./browser-verification.md)):**
+   - Verified `Skill catalog version 2026.2`, all 16 selectable roles, manual state transitions & weighted coverage math (`AI ML Specialist` `14.5%` → `17.9%`, `API Specialist` `14.6%` → `18.3%`), live dual-consent `synthetic_resume.pdf` upload (`gemini-3.5-flash-lite` + `catalog-phrase-v1` yielding `Python` & `Machine Learning`), `Confirm existing`, `Dismiss`, resume deletion (`v1` → `204`, `Python` preserved with `provenance_kind='manual'`), full-page reload persistence, and zero unexpected console/network errors.
 
 ---
 
-## 2. Verification Results (Local Run Prior to Commit)
+## 2. Verification Results
 
-| Check | Command | Observed Result |
+| Check | Command / Run | Observed Result |
 |---|---|---|
-| Backend Pytest (SQLite + unit/route/draft tests) | `backend\fastapi\venv\Scripts\python.exe -m pytest tests/ -v --tb=short` (from `backend/fastapi`) | **`96 passed, 5 skipped`** (`test_postgres_integration.py` skipped locally because `TEST_POSTGRES_URL` is unset) |
-| Catalog `2026.2` Draft Isolation & Schema Guard | `test_2026_2_catalog_covers_all_roles_and_stays_unpublished` + simulated `_validate_catalog` check | **Passed** (`status: draft`, excluded from `CATALOG_DIR`, `_load_catalog` rejects draft; schema/attribution/weights valid) |
-| Ruff Lint | `backend\fastapi\venv\Scripts\python.exe -m ruff check --select E9,F63,F7,F82 backend/fastapi` | **`All checks passed!`** |
+| Backend Pytest (Post-2026.2 Publication) | `backend\fastapi\venv\Scripts\python.exe -m pytest tests/ -v --tb=short` (in `backend/fastapi`) | **`97 passed, 5 skipped`** (`test_postgres_integration.py` skipped locally because `TEST_POSTGRES_URL` is unset) |
+| Catalog `2026.2` Draft Archive + Published Approval Guard | `test_2026_2_catalog_covers_all_roles_and_stays_unpublished` + `test_2026_2_published_catalog_records_approval_and_loads` | **Passed** (`2026.1` + approved `2026.2` load and seed idempotently) |
+| Ruff Lint (`E9,F63,F7,F82`) | `backend\fastapi\venv\Scripts\python.exe -m ruff check --select E9,F63,F7,F82 backend/fastapi` | **`All checks passed!`** |
 | ML Training Regression Tests | `backend\fastapi\venv\Scripts\python.exe -m pytest ml-training/tests/ -v` | **`17 passed`** |
 | Serving Parity Gate | `backend\fastapi\venv\Scripts\python.exe ml-training/check_parity.py` | **`[PARITY OK]`** (`0.00e+00` max prob diff, `0/160` top-1 mismatches) |
 | Frontend Unit Tests | `npm test` (in `my-app`) | **`12 passed, 0 failed`** |
 | Frontend Production Build | `npm run build` (in `my-app`) | **`✓ Compiled successfully`** (`7/7` routes) |
-
-> **PostgreSQL Integration & Full CI:** `backend/fastapi/tests/test_postgres_integration.py` (5 PostgreSQL tests including `test_postgres_resume_skill_confirmation_and_resume_deletion_provenance`) and `alembic upgrade head` against PostgreSQL 16 execute in the GitHub Actions `postgres-integration` job on push (Docker Desktop daemon is not active locally).
+| Live Browser Verification (`http://localhost:3000`) | Chrome DevTools E2E walkthrough (`docs/p2/browser-verification.md`) | **Passed** (`0` post-reload console errors, `36/36` HTTP `200` post-reload) |
+| GitHub Actions CI (Pre-Publication Part C `b4a4520`) | Run [`47182823414`](https://github.com/TANISH-88/career-platform/actions/runs/47182823414) | **All 4 jobs succeeded** (Backend, Frontend, PostgreSQL 16 migrations + 5 integration tests, Docker Smoke) |
 
 ---
 
-## 3. Human Review Checklist (`2026.2` Catalog Draft)
+## 3. Approval & Review Record (`2026.2`)
 
-Before publishing `2026.2` in a future reviewed change (do **not** publish in Part C):
-- Review [`docs/p2/catalog-draft/README.md`](./catalog-draft/README.md) and [`docs/p2/catalog-draft/skill_catalog_2026_2.json`](./catalog-draft/skill_catalog_2026_2.json).
-- Verify the 4 added skills (`Machine Learning`, `SQL`, `REST API Development`, `API Testing`), 10 aliases, 6 updated technical roles, equal raw weight `1.0` (`curated_role_domain_skill_v1`), and O*NET 31.0 CC BY 4.0 attribution.
-- Record `reviewed_by` and `reviewed_on` when approved.
+- **Approved By:** `Tanish (Project Owner)` on `2026-12-04`
+- **Review Record:** [`docs/p2/catalog-draft/README.md`](./catalog-draft/README.md) & [`docs/p2/role-skill-sources.md`](./role-skill-sources.md)
+- **Published File:** [`backend/fastapi/app/catalog/skill_catalog_2026_2.json`](../../backend/fastapi/app/catalog/skill_catalog_2026_2.json)

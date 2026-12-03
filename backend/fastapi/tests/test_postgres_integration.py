@@ -298,9 +298,18 @@ def test_postgres_skill_gap_persists_selection_and_weighted_progress(pg_client):
     assert gap.json()["weights"]["total"] == 1
 
     with session_factory() as db:
+        from app.db.models import SkillCatalogVersion
+
+        assert db.query(SkillCatalogVersion).count() == 2
+        latest = db.query(SkillCatalogVersion).filter_by(version="2026.2").one()
         assert db.query(WorkspaceTargetRole).filter_by(workspace_id=workspace_id).count() == 2
         assert db.query(WorkspaceSkillState).filter_by(workspace_id=workspace_id).count() == 1
-        assert db.query(RoleSkillRequirement).filter_by(role_id="api-specialist").count() == 12
+        assert (
+            db.query(RoleSkillRequirement)
+            .filter_by(catalog_version_id=latest.id, role_id="api-specialist")
+            .count()
+            == 12
+        )
 
 
 def test_postgres_resume_skill_confirmation_and_resume_deletion_provenance(pg_client, monkeypatch):

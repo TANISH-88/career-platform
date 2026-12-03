@@ -43,11 +43,11 @@ def test_sqlite_migration_and_catalog_seeding_are_reversible_and_idempotent(
 
     session_factory = create_session_factory(engine)
     with session_factory() as db:
-        assert seed_skill_catalogs(db).version == "2026.1"
-        assert seed_skill_catalogs(db).version == "2026.1"
-        assert db.scalar(select(func.count()).select_from(SkillCatalogVersion)) == 1
+        assert seed_skill_catalogs(db).version == "2026.2"
+        assert seed_skill_catalogs(db).version == "2026.2"
+        assert db.scalar(select(func.count()).select_from(SkillCatalogVersion)) == 2
         assert db.scalar(select(func.count()).select_from(CareerRole)) == 16
-        assert db.scalar(select(func.count()).select_from(RoleSkillRequirement)) == 192
+        assert db.scalar(select(func.count()).select_from(RoleSkillRequirement)) == 384
     engine.dispose()
 
     command.downgrade(config, "d4e7bfff4973")

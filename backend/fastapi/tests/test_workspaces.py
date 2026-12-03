@@ -102,7 +102,7 @@ def test_skill_gap_catalog_selection_shared_skills_and_weighted_coverage(workspa
 
     catalog_roles = client.get("/career-roles")
     assert catalog_roles.status_code == 200
-    assert catalog_roles.json()["catalog_version"] == "2026.1"
+    assert catalog_roles.json()["catalog_version"] == "2026.2"
     assert len(catalog_roles.json()["roles"]) == 16
     assert {role["source"]["match_kind"] for role in catalog_roles.json()["roles"]} == {
         "direct",
@@ -111,7 +111,7 @@ def test_skill_gap_catalog_selection_shared_skills_and_weighted_coverage(workspa
 
     catalog = client.get("/skill-catalog")
     assert catalog.status_code == 200
-    assert catalog.json()["version"] == "2026.1"
+    assert catalog.json()["version"] == "2026.2"
     assert all(skill["kind"] in {"technical", "professional"} for skill in catalog.json()["skills"])
     assert all(skill["sources"] for skill in catalog.json()["skills"])
 
@@ -216,13 +216,13 @@ def test_skill_gap_catalog_selection_shared_skills_and_weighted_coverage(workspa
     ).status_code == 404
 
     with session_factory() as db:
-        assert db.scalars(select(SkillCatalogVersion)).all()
+        assert len(db.scalars(select(SkillCatalogVersion)).all()) == 2
         assert len(db.scalars(select(CareerRole)).all()) == 16
-        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 192
+        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 384
         assert len(db.scalars(select(WorkspaceTargetRole)).all()) == 2
         assert len(db.scalars(select(WorkspaceSkillState)).all()) == 2
-        assert seed_skill_catalogs(db).version == "2026.1"
-        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 192
+        assert seed_skill_catalogs(db).version == "2026.2"
+        assert len(db.scalars(select(RoleSkillRequirement)).all()) == 384
 
     assert client.delete(f"/workspaces/{workspace_id}", headers=owner_headers).status_code == 204
     with session_factory() as db:

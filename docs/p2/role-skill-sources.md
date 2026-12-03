@@ -1,6 +1,6 @@
 # P2 Role-Skill Source Research
 
-**Status:** Source research and implementation record for catalog `2026.1`; the role mappings and skill anchors are now published as a versioned catalog with explicit curation and attribution.
+**Status:** Source research and implementation record for published catalogs `2026.1` and `2026.2`; `2026.2` was approved by the project owner on `2026-12-04` and published alongside immutable `2026.1`.
 
 Catalog `2026.1` imports O*NET 31.0 only. It includes all 16 roles, 49 skills, 50 source records, and 192 role-skill requirements. ESCO 1.2.1 was reviewed during architecture research but is not imported in this release; the catalog does not claim unverified ESCO concept mappings.
 
@@ -86,14 +86,6 @@ O*NET's [31.0 Software Skills data dictionary](https://www.onetcenter.org/dictio
 
 Every new domain requirement has raw weight `1.0` under `curated_role_domain_skill_v1`; that value is an internal equal-weight proposal and not an O*NET importance score. Reviewers should confirm these weights and the selected role associations rather than infer them from employer demand. ESCO is still not imported; no ESCO concept URI or license claim is made for 2026.2.
 
-### Human-review gate
+### Human-review gate (Approved `2026-12-04`)
 
-Catalog `2026.2` has `status: draft`, `curation.status: pending_human_review`, and no reviewer identity/date. The seed loader rejects non-published catalogs, and its non-recursive runtime catalog scan does not include this file. Before changing the draft to a publishable release, a human reviewer must:
-
-- Confirm each new stable skill ID, canonical label, family, definition, alias, and token-normalization behavior.
-- Confirm each role-specific skill association and ensure the curated 12-skill role lists are relevant and non-duplicative.
-- Approve or revise each equal-weight proposal and preserve source `IM` values only for actual O*NET rated Essential Skills.
-- Verify O*NET release/version, source codes, occupation context, CC BY attribution, modification notes, and the explicit exclusion of Lightcast job-posting content.
-- Record reviewer name/date and rationale in the release metadata; then publish as a new immutable catalog version in a separate reviewed change.
-
-Until that review is recorded, `2026.2` is not served, seeded, or treated as the final P2 catalog. The current published release remains `2026.1`.
+The project owner approved `2026.2` on `2026-12-04` (`reviewed_by: "Tanish (Project Owner)"`, `reviewed_on: "2026-12-04"`). Catalog `2026.2` is now published at [`backend/fastapi/app/catalog/skill_catalog_2026_2.json`](../../backend/fastapi/app/catalog/skill_catalog_2026_2.json) with `status: "published"` and `curation.status: "approved"`, alongside the immutable `2026.1` release. Carried-over `role_source_records` and `skill_source_records` rows use deterministic version-scoped UUIDv5 primary keys so both catalog releases coexist cleanly in SQLite and PostgreSQL. The original draft snapshot remains archived in [`docs/p2/catalog-draft/skill_catalog_2026_2.json`](./catalog-draft/skill_catalog_2026_2.json).

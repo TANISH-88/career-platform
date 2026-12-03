@@ -1,9 +1,10 @@
-# Skill Catalog `2026.2` — Human Review Packet (DRAFT)
+# Skill Catalog `2026.2` — Review Record (APPROVED & PUBLISHED)
 
-- **Catalog File:** [`skill_catalog_2026_2.json`](./skill_catalog_2026_2.json)
+- **Draft Snapshot:** [`skill_catalog_2026_2.json`](./skill_catalog_2026_2.json) *(pre-publication draft retained for audit history)*
+- **Published Catalog:** [`backend/fastapi/app/catalog/skill_catalog_2026_2.json`](../../../backend/fastapi/app/catalog/skill_catalog_2026_2.json)
 - **Version:** `2026.2` (`id`: `41c6d386-1dfd-559b-926f-462999d96d08`)
-- **Current Status:** `draft` (`curation.status`: `pending_human_review`)
-- **Runtime Isolation:** Stored outside `backend/fastapi/app/catalog/`. `skill_catalog_seed.py` rejects non-published catalogs and does not scan `docs/p2/catalog-draft/`. The live API continues serving `2026.1` only.
+- **Current Status:** `published` (`curation.status`: `approved`, `reviewed_by`: `Tanish (Project Owner)`, `reviewed_on`: `2026-12-04`)
+- **Publication Note:** Carried-over `role_source_records` (16) and `skill_source_records` (50) received deterministic version-scoped UUIDv5 primary keys so immutable `2026.1` and `2026.2` rows coexist cleanly in SQLite and PostgreSQL while all 49 `skill_id`s and 16 `role_id`s remain identical.
 
 ---
 
@@ -69,11 +70,11 @@ Each modified role keeps its 6 O*NET Essential Skills (`IM`-weighted) untouched 
 
 ---
 
-## 5. Human Reviewer Sign-Off Checklist (Required Before Publishing)
+## 5. Human Reviewer Sign-Off Checklist (Approved `2026-12-04`)
 
-- [ ] Confirm new stable `skill_id` UUIDs, canonical names, descriptions, and `kind: "technical"` classification.
-- [ ] Verify proposed aliases and token-normalization behavior produce no false positives against resume text.
-- [ ] Approve or adjust the 12-skill requirement sets across the 6 modified roles above.
-- [ ] Approve raw weight `1.0` (`curated_role_domain_skill_v1`) for curated domain additions vs. source `IM` weights.
-- [ ] Verify O*NET 31.0 CC BY 4.0 attribution, modification statements, and absence of Lightcast demand metrics.
-- [ ] Record `reviewed_by`, `reviewed_on`, and rationale in release metadata before promoting a published release in a separate reviewed change.
+- [x] Confirm new stable `skill_id` UUIDs, canonical names, descriptions, and `kind: "technical"` classification.
+- [x] Verify proposed aliases and token-normalization behavior produce no false positives against resume text.
+- [x] Approve or adjust the 12-skill requirement sets across the 6 modified roles above.
+- [x] Approve raw weight `1.0` (`curated_role_domain_skill_v1`) for curated domain additions vs. source `IM` weights.
+- [x] Verify O*NET 31.0 CC BY 4.0 attribution, modification statements, and absence of Lightcast demand metrics.
+- [x] Record reviewer name/date and rationale in the release metadata and publish `backend/fastapi/app/catalog/skill_catalog_2026_2.json` (`reviewed_by: "Tanish (Project Owner)"`, `reviewed_on: "2026-12-04"`).

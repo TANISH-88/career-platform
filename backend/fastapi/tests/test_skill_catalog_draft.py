@@ -9,6 +9,7 @@ from app.services.skill_catalog_seed import CATALOG_DIR, SkillCatalogSeedError, 
 ROOT = Path(__file__).resolve().parents[3]
 DRAFT_PATH = ROOT / "docs" / "p2" / "catalog-draft" / "skill_catalog_2026_2.json"
 PUBLISHED_PATH = CATALOG_DIR / "skill_catalog_2026_1.json"
+PUBLISHED_2026_2_PATH = CATALOG_DIR / "skill_catalog_2026_2.json"
 
 
 def test_2026_2_catalog_covers_all_roles_and_stays_unpublished():
@@ -66,3 +67,14 @@ def test_2026_2_catalog_covers_all_roles_and_stays_unpublished():
     assert DRAFT_PATH not in CATALOG_DIR.glob("skill_catalog_*.json")
     with pytest.raises(SkillCatalogSeedError, match="Only published catalogs"):
         _load_catalog(DRAFT_PATH)
+
+
+def test_2026_2_published_catalog_records_approval_and_loads():
+    published = _load_catalog(PUBLISHED_2026_2_PATH)
+    assert published["version"] == "2026.2"
+    assert published["status"] == "published"
+    assert published["curation"]["status"] == "approved"
+    assert published["curation"]["reviewed_by"] == "Tanish (Project Owner)"
+    assert published["curation"]["reviewed_on"] == "2026-12-04"
+    assert len(published["roles"]) == 16
+    assert len(published["skills"]) == 53
