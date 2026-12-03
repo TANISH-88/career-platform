@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+import uuid
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -16,9 +17,11 @@ from app.db.models import (
     RoleSkillRequirement,
     RoleSourceRecord,
     Skill,
+    SkillAlias,
     SkillCatalogVersion,
     SkillSourceRecord,
 )
+from app.services.skill_matching import normalized_skill_alias
 
 CATALOG_DIR = Path(__file__).resolve().parents[1] / "catalog"
 _WEIGHT_QUANTUM = Decimal("0.000000001")
@@ -116,8 +119,42 @@ def _validate_catalog(catalog: dict[str, Any], source_name: str) -> None:
             if requirement.get("weight_method") not in {
                 "onet_importance_im_v1",
                 "curated_equal_technology_example_v1",
+                "curated_role_domain_skill_v1",
             }:
                 raise SkillCatalogSeedError(f"Role {role['id']} has an unsupported weight method")
+
+    explicit_aliases: dict[tuple[str, str], str] = {}
+    for skill in catalog["skills"]:
+        for alias in skill.get("aliases", []):
+            if not isinstance(alias, dict):
+                raise SkillCatalogSeedError(f"Skill {skill['key']} has an invalid alias entry")
+            value = alias.get("value")
+            locale = alias.get("locale", "en")
+            source = source_keys.get(alias.get("source_key"))
+            if (
+                not isinstance(value, str)
+                or not value.strip()
+                or len(value) > 200
+                or not isinstance(locale, str)
+                or not locale
+                or len(locale) > 16
+                or not alias.get("normalization_notes")
+                or source is None
+                or source["skill_key"] != skill["key"]
+            ):
+                raise SkillCatalogSeedError(
+                    f"Skill {skill['key']} has an invalid or mismatched alias source"
+                )
+            normalized = normalized_skill_alias(value)
+            if not normalized or len(normalized) > 240:
+                raise SkillCatalogSeedError(f"Skill {skill['key']} has an invalid normalized alias")
+            alias_key = (locale, normalized)
+            previous_skill = explicit_aliases.get(alias_key)
+            if previous_skill is not None and previous_skill != skill["key"]:
+                raise SkillCatalogSeedError(
+                    f"Catalog alias {value!r} maps to multiple skills"
+                )
+            explicit_aliases[alias_key] = skill["key"]
 
 
 def _validate_attribution(record: dict[str, Any], description: str) -> None:
@@ -179,6 +216,142 @@ def _assert_existing_skill(skill: Skill, record: dict[str, Any]) -> None:
         raise SkillCatalogSeedError(f"Stable skill ID {record['id']} conflicts with catalog metadata")
 
 
+def _seed_skill_aliases(
+    db: Session,
+    catalog: dict[str, Any],
+    catalog_version_id: str,
+) -> None:
+    source_records = list(
+        db.scalars(
+            select(SkillSourceRecord).where(
+                SkillSourceRecord.catalog_version_id == catalog_version_id
+            )
+        ).all()
+    )
+    sources_by_key = {source.source_key: source for source in source_records}
+    sources_by_skill: dict[str, list[SkillSourceRecord]] = {}
+    for source in source_records:
+        sources_by_skill.setdefault(source.skill_id, []).append(source)
+
+    aliases_to_seed: dict[tuple[str, str], dict[str, Any]] = {}
+
+    def add_alias(
+        *,
+        skill_id: str,
+        value: str,
+        locale: str,
+        alias_kind: str,
+        source_record: SkillSourceRecord,
+        notes: str,
+    ) -> None:
+        normalized = normalized_skill_alias(value)
+        if not normalized:
+            raise SkillCatalogSeedError(f"Skill alias for {skill_id} cannot be empty")
+        key = (locale, normalized)
+        current = aliases_to_seed.get(key)
+        if current is not None and current["skill_id"] != skill_id:
+            raise SkillCatalogSeedError(
+                f"Catalog alias {value!r} maps to multiple stable skill IDs"
+            )
+        new_record = {
+            "skill_id": skill_id,
+            "value": value,
+            "locale": locale,
+            "alias_kind": alias_kind,
+            "source_record_id": source_record.id,
+            "normalization_notes": notes,
+        }
+        if current is None or (
+            {"canonical": 0, "source": 1, "curated": 2}[alias_kind]
+            < {"canonical": 0, "source": 1, "curated": 2}[current["alias_kind"]]
+        ):
+            aliases_to_seed[key] = new_record
+
+    for skill_record in catalog["skills"]:
+        skill_id = skill_record["id"]
+        source_records_for_skill = sorted(
+            sources_by_skill.get(skill_id, []),
+            key=lambda source: source.source_key,
+        )
+        if not source_records_for_skill:
+            raise SkillCatalogSeedError(
+                f"Skill {skill_record['key']} has no source record for alias attribution"
+            )
+        add_alias(
+            skill_id=skill_id,
+            value=skill_record["canonical_name"],
+            locale="en",
+            alias_kind="canonical",
+            source_record=source_records_for_skill[0],
+            notes="Canonical catalog name normalized to case-folded Unicode tokens.",
+        )
+        for source in source_records_for_skill:
+            add_alias(
+                skill_id=skill_id,
+                value=source.source_label,
+                locale="en",
+                alias_kind="source",
+                source_record=source,
+                notes="Source label normalized to case-folded Unicode tokens.",
+            )
+        for alias in skill_record.get("aliases", []):
+            source = sources_by_key[alias["source_key"]]
+            add_alias(
+                skill_id=skill_id,
+                value=alias["value"],
+                locale=alias.get("locale", "en"),
+                alias_kind="curated",
+                source_record=source,
+                notes=alias["normalization_notes"],
+            )
+
+    for (locale, normalized), alias in aliases_to_seed.items():
+        existing = db.scalar(
+            select(SkillAlias).where(
+                SkillAlias.catalog_version_id == catalog_version_id,
+                SkillAlias.locale == locale,
+                SkillAlias.normalized_alias == normalized,
+            )
+        )
+        if existing is not None:
+            expected = (
+                alias["skill_id"],
+                alias["source_record_id"],
+                alias["alias_kind"],
+                alias["value"],
+            )
+            actual = (
+                existing.skill_id,
+                existing.source_record_id,
+                existing.alias_kind,
+                existing.alias,
+            )
+            if actual != expected:
+                raise SkillCatalogSeedError(
+                    f"Immutable catalog alias {normalized!r} conflicts with stored alias data"
+                )
+            continue
+        alias_id = str(
+            uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                f"career-platform:skill-alias:{catalog_version_id}:{locale}:{normalized}",
+            )
+        )
+        db.add(
+            SkillAlias(
+                id=alias_id,
+                catalog_version_id=catalog_version_id,
+                skill_id=alias["skill_id"],
+                source_record_id=alias["source_record_id"],
+                locale=locale,
+                alias=alias["value"],
+                normalized_alias=normalized,
+                alias_kind=alias["alias_kind"],
+                normalization_notes=alias["normalization_notes"],
+            )
+        )
+
+
 def _seed_catalog(db: Session, catalog: dict[str, Any]) -> bool:
     checksum = _catalog_checksum(catalog)
     existing = db.scalar(
@@ -189,6 +362,8 @@ def _seed_catalog(db: Session, catalog: dict[str, Any]) -> bool:
             raise SkillCatalogSeedError(
                 f"Published catalog version {catalog['version']} is immutable and has a checksum conflict"
             )
+        _seed_skill_aliases(db, catalog, existing.id)
+        db.commit()
         return False
 
     version_id = catalog["id"]
@@ -323,6 +498,7 @@ def _seed_catalog(db: Session, catalog: dict[str, Any]) -> bool:
                 )
             )
     db.add_all(requirements_to_add)
+    _seed_skill_aliases(db, catalog, version_id)
     db.commit()
     return True
 

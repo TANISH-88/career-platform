@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -117,6 +118,29 @@ class WorkspaceSkillItem(BaseModel):
 class WorkspaceSkillsResponse(BaseModel):
     catalog_version: str
     skills: list[WorkspaceSkillItem]
+
+
+class ResumeSkillCandidateDecisionRequest(BaseModel):
+    state: Literal["existing", "learning"]
+
+
+class ResumeSkillCandidateItem(BaseModel):
+    id: str
+    workspace_id: str
+    resume_version_id: str
+    resume_version_number: int
+    skill_id: str
+    stable_key: str
+    name: str
+    description: str
+    family: str
+    kind: Literal["technical", "professional"]
+    matcher_version: str
+    match_method: Literal["canonical", "source", "curated"]
+    decision: Literal["pending", "confirmed", "dismissed"]
+    confirmed_state: Literal["existing", "learning"] | None
+    created_at: datetime
+    decided_at: datetime | None
 
 
 class SkillGapCounts(BaseModel):

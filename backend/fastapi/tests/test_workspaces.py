@@ -10,8 +10,10 @@ from app.db.engine import create_db_engine
 from app.db.models import (
     CareerRole,
     Prediction,
+    ResumeSkillCandidate,
     ResumeVersion,
     RoleSkillRequirement,
+    Skill,
     SkillCatalogVersion,
     SkillProfile,
     WorkspaceCatalogBinding,
@@ -478,6 +480,181 @@ def test_resume_version_create_list_delete_and_privacy(workspace_client):
     assert client.get(f"/workspaces/{ws_id}/resume-versions", headers=headers).json() == []
     # Workspace itself remains intact
     assert client.get(f"/workspaces/{ws_id}", headers=headers).status_code == 200
+
+
+def test_resume_skill_candidates_require_consent_and_confirmation(workspace_client):
+    client, session_factory = workspace_client
+    client.app.state.resume_parser = _StubResumeParser("Python Engineer")
+    owner_headers = _register_and_login(client, "resume-matching-owner@example.com")
+    other_headers = _register_and_login(client, "resume-matching-other@example.com")
+    workspace_id = client.post(
+        "/workspaces",
+        json={"name": "Resume Skill Confirmation"},
+        headers=owner_headers,
+    ).json()["id"]
+
+    without_matching_consent = client.post(
+        f"/workspaces/{workspace_id}/resume-versions",
+        files={"file": ("synthetic.pdf", b"%PDF-1.4", "application/pdf")},
+        data={"consent": "true", "skill_matching_consent": "false"},
+        headers=owner_headers,
+    )
+    assert without_matching_consent.status_code == 201
+    assert client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        headers=owner_headers,
+    ).json() == []
+    with session_factory() as db:
+        unconsented_version = db.get(ResumeVersion, without_matching_consent.json()["id"])
+        assert unconsented_version.skill_suggestions_consented_at is None
+        assert unconsented_version.skill_suggestions_catalog_version_id is None
+
+    with session_factory() as db:
+        python_skill_id = db.scalar(
+            select(Skill.id).where(Skill.stable_key == "technical:software-python")
+        )
+        python_role_id = db.scalar(
+            select(RoleSkillRequirement.role_id).where(
+                RoleSkillRequirement.skill_id == python_skill_id
+            )
+        )
+    assert python_skill_id
+    assert python_role_id
+    assert client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": [python_role_id]},
+        headers=owner_headers,
+    ).status_code == 200
+    gap_before = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": python_role_id},
+        headers=owner_headers,
+    ).json()
+    assert gap_before["counts"]["existing"] == 0
+
+    opted_in = client.post(
+        f"/workspaces/{workspace_id}/resume-versions",
+        files={"file": ("synthetic.pdf", b"%PDF-1.4", "application/pdf")},
+        data={"consent": "true", "skill_matching_consent": "true"},
+        headers=owner_headers,
+    )
+    assert opted_in.status_code == 201, opted_in.text
+    resume_version_id = opted_in.json()["id"]
+    candidates_response = client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        params={"resume_version_id": resume_version_id},
+        headers=owner_headers,
+    )
+    assert candidates_response.status_code == 200
+    candidates = candidates_response.json()
+    assert [candidate["stable_key"] for candidate in candidates] == [
+        "technical:software-python"
+    ]
+    assert candidates[0]["decision"] == "pending"
+    assert not ({"matched_text", "matched_phrase", "resume_text"} & candidates[0].keys())
+    assert client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        headers=other_headers,
+    ).status_code == 404
+
+    confirmed = client.post(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{candidates[0]['id']}/confirm",
+        json={"state": "existing"},
+        headers=owner_headers,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["decision"] == "confirmed"
+    gap_after = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": python_role_id},
+        headers=owner_headers,
+    ).json()
+    assert gap_after["counts"]["existing"] == 1
+
+    # Deleting a confirmed suggestion keeps the user-confirmed skill but removes resume provenance.
+    assert client.delete(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{candidates[0]['id']}",
+        headers=owner_headers,
+    ).status_code == 204
+    with session_factory() as db:
+        state = db.get(WorkspaceSkillState, (workspace_id, python_skill_id))
+        assert state.state == "existing"
+        assert state.provenance_kind == "manual"
+        assert state.provenance_resume_version_id is None
+        assert db.scalars(select(ResumeSkillCandidate)).all() == []
+
+    # Resume deletion removes candidates but preserves confirmed progress as manual state.
+    second_opt_in = client.post(
+        f"/workspaces/{workspace_id}/resume-versions",
+        files={"file": ("synthetic.pdf", b"%PDF-1.4", "application/pdf")},
+        data={"consent": "true", "skill_matching_consent": "true"},
+        headers=owner_headers,
+    ).json()
+    second_candidate = client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        params={"resume_version_id": second_opt_in["id"]},
+        headers=owner_headers,
+    ).json()[0]
+    assert client.put(
+        f"/workspaces/{workspace_id}/skills/{python_skill_id}",
+        json={"state": "learning"},
+        headers=owner_headers,
+    ).status_code == 200
+    assert client.post(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{second_candidate['id']}/confirm",
+        json={"state": "learning"},
+        headers=owner_headers,
+    ).status_code == 200
+    assert client.delete(
+        f"/workspaces/{workspace_id}/resume-versions/{second_opt_in['id']}",
+        headers=owner_headers,
+    ).status_code == 204
+    with session_factory() as db:
+        state = db.get(WorkspaceSkillState, (workspace_id, python_skill_id))
+        assert state.state == "learning"
+        assert state.provenance_kind == "manual"
+        assert state.provenance_resume_version_id is None
+        assert db.scalars(select(ResumeSkillCandidate)).all() == []
+
+    third_opt_in = client.post(
+        f"/workspaces/{workspace_id}/resume-versions",
+        files={"file": ("synthetic.pdf", b"%PDF-1.4", "application/pdf")},
+        data={"consent": "true", "skill_matching_consent": "true"},
+        headers=owner_headers,
+    ).json()
+    third_candidate = client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        params={"resume_version_id": third_opt_in["id"]},
+        headers=owner_headers,
+    ).json()[0]
+    already_tracked = client.post(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{third_candidate['id']}/confirm",
+        json={"state": "existing"},
+        headers=owner_headers,
+    )
+    assert already_tracked.status_code == 409
+    with session_factory() as db:
+        state = db.get(WorkspaceSkillState, (workspace_id, python_skill_id))
+        assert state.state == "learning"
+        assert state.provenance_kind == "manual"
+    dismissed = client.post(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{third_candidate['id']}/dismiss",
+        headers=owner_headers,
+    )
+    assert dismissed.status_code == 200
+    assert dismissed.json()["decision"] == "dismissed"
+    assert client.delete(
+        f"/workspaces/{workspace_id}/resume-versions",
+        headers=owner_headers,
+    ).status_code == 204
+    assert client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        headers=owner_headers,
+    ).json() == []
+    with session_factory() as db:
+        state = db.get(WorkspaceSkillState, (workspace_id, python_skill_id))
+        assert state.state == "learning"
+        assert state.provenance_kind == "manual"
 
 
 def test_resume_version_isolation_and_cascade(workspace_client):

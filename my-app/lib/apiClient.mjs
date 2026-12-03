@@ -575,6 +575,41 @@ export function createApiClient({
     );
   }
 
+  async function listResumeSkillCandidates(workspaceId, resumeVersionId = null) {
+    const query = resumeVersionId
+      ? `?${new URLSearchParams({ resume_version_id: resumeVersionId }).toString()}`
+      : "";
+    return requestJson(
+      `/workspaces/${encodeURIComponent(workspaceId)}/resume-skill-candidates${query}`,
+      { method: "GET" }
+    );
+  }
+
+  async function confirmResumeSkillCandidate(workspaceId, candidateId, state) {
+    return requestJson(
+      `/workspaces/${encodeURIComponent(workspaceId)}/resume-skill-candidates/${encodeURIComponent(candidateId)}/confirm`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state }),
+      }
+    );
+  }
+
+  async function dismissResumeSkillCandidate(workspaceId, candidateId) {
+    return requestJson(
+      `/workspaces/${encodeURIComponent(workspaceId)}/resume-skill-candidates/${encodeURIComponent(candidateId)}/dismiss`,
+      { method: "POST" }
+    );
+  }
+
+  async function deleteResumeSkillCandidate(workspaceId, candidateId) {
+    return requestJson(
+      `/workspaces/${encodeURIComponent(workspaceId)}/resume-skill-candidates/${encodeURIComponent(candidateId)}`,
+      { method: "DELETE" }
+    );
+  }
+
   // --- Resume Version Management (CP21) ---
 
   async function listWorkspaceResumeVersions(workspaceId) {
@@ -583,10 +618,16 @@ export function createApiClient({
     });
   }
 
-  async function uploadWorkspaceResumeVersion(workspaceId, file, consent) {
+  async function uploadWorkspaceResumeVersion(
+    workspaceId,
+    file,
+    consent,
+    skillMatchingConsent = false
+  ) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("consent", consent ? "true" : "false");
+    formData.append("skill_matching_consent", skillMatchingConsent ? "true" : "false");
     return requestJson(`/workspaces/${encodeURIComponent(workspaceId)}/resume-versions`, {
       method: "POST",
       body: formData,
@@ -663,6 +704,10 @@ export function createApiClient({
     setWorkspaceSkillState,
     deleteWorkspaceSkillState,
     getWorkspaceSkillGap,
+    listResumeSkillCandidates,
+    confirmResumeSkillCandidate,
+    dismissResumeSkillCandidate,
+    deleteResumeSkillCandidate,
     listWorkspaceResumeVersions,
     uploadWorkspaceResumeVersion,
     deleteWorkspaceResumeVersion,

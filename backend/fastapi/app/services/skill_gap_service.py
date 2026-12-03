@@ -7,15 +7,19 @@ from sqlalchemy.orm import Session
 
 from app.db.models import (
     CareerRole,
+    ResumeSkillCandidate,
+    ResumeVersion,
     RoleSkillRequirement,
     RoleSourceRecord,
     Skill,
+    SkillAlias,
     SkillCatalogVersion,
     SkillSourceRecord,
     WorkspaceCatalogBinding,
     WorkspaceSkillState,
     WorkspaceTargetRole,
 )
+from app.services.skill_matching import SkillAliasEntry, SkillMatch
 from app.services.skill_catalog_seed import _version_key
 from app.services.workspace_service import get_workspace_for_user
 
@@ -42,6 +46,14 @@ class CareerRoleNotSelectedError(Exception):
 
 class CatalogIntegrityError(Exception):
     """Raised when persisted catalog weights or references violate published invariants."""
+
+
+class ResumeSkillCandidateNotFoundError(Exception):
+    """Raised when a resume skill candidate is not in the caller's workspace."""
+
+
+class ResumeSkillCandidateDecisionConflictError(Exception):
+    """Raised when a candidate's existing decision conflicts with a requested action."""
 
 
 def _utcnow() -> datetime:
@@ -378,6 +390,8 @@ def set_workspace_skill_state(
         db.add(skill_state)
     else:
         skill_state.state = state
+        skill_state.provenance_kind = "manual"
+        skill_state.provenance_resume_version_id = None
         skill_state.updated_at = _utcnow()
     db.commit()
     return {
@@ -402,6 +416,267 @@ def delete_workspace_skill_state(
     if state is not None:
         db.delete(state)
         db.commit()
+
+
+def get_workspace_skill_alias_entries(
+    db: Session,
+    workspace_id: str,
+    user_id: str,
+) -> tuple[str, list[SkillAliasEntry]]:
+    version, _ = _workspace_catalog_version(db, workspace_id, user_id)
+    if version.status not in {"published", "retired"}:
+        raise CatalogIntegrityError(
+            f"Workspace {workspace_id} is bound to an unpublished skill catalog"
+        )
+    rows = db.execute(
+        select(SkillAlias, Skill)
+        .join(Skill, Skill.id == SkillAlias.skill_id)
+        .where(
+            SkillAlias.catalog_version_id == version.id,
+            SkillAlias.locale == "en",
+            Skill.active.is_(True),
+        )
+        .order_by(SkillAlias.normalized_alias, SkillAlias.skill_id)
+    ).all()
+    return version.id, [
+        SkillAliasEntry(
+            skill_id=skill.id,
+            stable_key=skill.stable_key,
+            canonical_name=skill.canonical_name,
+            normalized_alias=alias.normalized_alias,
+            alias_kind=alias.alias_kind,
+        )
+        for alias, skill in rows
+    ]
+
+
+def create_resume_skill_candidates(
+    db: Session,
+    workspace_id: str,
+    resume_version_id: str,
+    catalog_version_id: str,
+    matches: list[SkillMatch],
+) -> None:
+    if not matches:
+        return
+    binding = db.get(WorkspaceCatalogBinding, workspace_id)
+    if binding is None or binding.catalog_version_id != catalog_version_id:
+        raise CatalogIntegrityError(
+            f"Workspace {workspace_id} catalog changed during resume matching"
+        )
+    resume_version = db.scalar(
+        select(ResumeVersion).where(
+            ResumeVersion.id == resume_version_id,
+            ResumeVersion.workspace_id == workspace_id,
+            ResumeVersion.skill_suggestions_consented_at.is_not(None),
+        )
+    )
+    if resume_version is None:
+        raise CatalogIntegrityError(
+            "Resume skill candidates require recorded, workspace-owned consent"
+        )
+    if resume_version.skill_suggestions_catalog_version_id != catalog_version_id:
+        raise CatalogIntegrityError(
+            "Resume skill candidates must use the catalog version recorded with consent"
+        )
+    valid_skill_ids = set(
+        db.scalars(
+            select(SkillAlias.skill_id).where(
+                SkillAlias.catalog_version_id == catalog_version_id,
+                SkillAlias.locale == "en",
+            )
+        ).all()
+    )
+    for match in matches:
+        if match.skill_id not in valid_skill_ids:
+            raise CatalogIntegrityError(
+                f"Resume matcher returned skill {match.skill_id} outside the pinned catalog"
+            )
+        db.add(
+            ResumeSkillCandidate(
+                workspace_id=workspace_id,
+                resume_version_id=resume_version_id,
+                catalog_version_id=catalog_version_id,
+                skill_id=match.skill_id,
+                matcher_version="catalog-phrase-v1",
+                match_method=match.match_method,
+                decision="pending",
+            )
+        )
+
+
+def _resume_skill_candidate_item(
+    candidate: ResumeSkillCandidate,
+    resume_version: ResumeVersion,
+    skill: Skill,
+) -> dict:
+    return {
+        "id": candidate.id,
+        "workspace_id": candidate.workspace_id,
+        "resume_version_id": candidate.resume_version_id,
+        "resume_version_number": resume_version.version_number,
+        "skill_id": skill.id,
+        "stable_key": skill.stable_key,
+        "name": skill.canonical_name,
+        "description": skill.description,
+        "family": skill.family,
+        "kind": skill.kind,
+        "matcher_version": candidate.matcher_version,
+        "match_method": candidate.match_method,
+        "decision": candidate.decision,
+        "confirmed_state": candidate.confirmed_state,
+        "created_at": candidate.created_at,
+        "decided_at": candidate.decided_at,
+    }
+
+
+def list_resume_skill_candidates(
+    db: Session,
+    workspace_id: str,
+    user_id: str,
+    resume_version_id: str | None = None,
+) -> list[dict]:
+    workspace = get_workspace_for_user(db, workspace_id, user_id)
+    stmt = (
+        select(ResumeSkillCandidate, ResumeVersion, Skill)
+        .join(
+            ResumeVersion,
+            ResumeVersion.id == ResumeSkillCandidate.resume_version_id,
+        )
+        .join(Skill, Skill.id == ResumeSkillCandidate.skill_id)
+        .where(ResumeSkillCandidate.workspace_id == workspace.id)
+    )
+    if resume_version_id is not None:
+        stmt = stmt.where(ResumeSkillCandidate.resume_version_id == resume_version_id)
+    rows = db.execute(
+        stmt.order_by(ResumeVersion.version_number.desc(), Skill.canonical_name)
+    ).all()
+    return [
+        _resume_skill_candidate_item(candidate, resume, skill)
+        for candidate, resume, skill in rows
+    ]
+
+
+def confirm_resume_skill_candidate(
+    db: Session,
+    workspace_id: str,
+    user_id: str,
+    candidate_id: str,
+    state: str,
+) -> dict:
+    workspace = get_workspace_for_user(db, workspace_id, user_id)
+    result = db.execute(
+        select(ResumeSkillCandidate, ResumeVersion, Skill)
+        .join(ResumeVersion, ResumeVersion.id == ResumeSkillCandidate.resume_version_id)
+        .join(Skill, Skill.id == ResumeSkillCandidate.skill_id)
+        .where(
+            ResumeSkillCandidate.id == candidate_id,
+            ResumeSkillCandidate.workspace_id == workspace.id,
+        )
+    ).first()
+    if result is None:
+        raise ResumeSkillCandidateNotFoundError("Resume skill candidate not found")
+    candidate, resume, skill = result
+    if candidate.decision == "confirmed":
+        if candidate.confirmed_state == state:
+            return _resume_skill_candidate_item(candidate, resume, skill)
+        raise ResumeSkillCandidateDecisionConflictError(
+            "Candidate is already confirmed; change progress from My tracked skills instead"
+        )
+    if candidate.decision != "pending":
+        raise ResumeSkillCandidateDecisionConflictError(
+            "Only pending resume skill candidates can be confirmed"
+        )
+
+    skill_state = db.get(WorkspaceSkillState, (workspace.id, skill.id))
+    if skill_state is not None and skill_state.provenance_kind == "manual":
+        if skill_state.state != state:
+            raise ResumeSkillCandidateDecisionConflictError(
+                f"Skill is already tracked as {skill_state.state}; update it from My tracked skills first"
+            )
+    elif skill_state is None:
+        skill_state = WorkspaceSkillState(
+            workspace_id=workspace.id,
+            skill_id=skill.id,
+            state=state,
+            provenance_kind="resume_confirmed",
+            provenance_resume_version_id=resume.id,
+        )
+        db.add(skill_state)
+    else:
+        skill_state.state = state
+        skill_state.provenance_kind = "resume_confirmed"
+        skill_state.provenance_resume_version_id = resume.id
+        skill_state.updated_at = _utcnow()
+
+    now = _utcnow()
+    candidate.decision = "confirmed"
+    candidate.confirmed_state = state
+    candidate.decided_at = now
+    candidate.updated_at = now
+    db.commit()
+    return _resume_skill_candidate_item(candidate, resume, skill)
+
+
+def dismiss_resume_skill_candidate(
+    db: Session,
+    workspace_id: str,
+    user_id: str,
+    candidate_id: str,
+) -> dict:
+    workspace = get_workspace_for_user(db, workspace_id, user_id)
+    result = db.execute(
+        select(ResumeSkillCandidate, ResumeVersion, Skill)
+        .join(ResumeVersion, ResumeVersion.id == ResumeSkillCandidate.resume_version_id)
+        .join(Skill, Skill.id == ResumeSkillCandidate.skill_id)
+        .where(
+            ResumeSkillCandidate.id == candidate_id,
+            ResumeSkillCandidate.workspace_id == workspace.id,
+        )
+    ).first()
+    if result is None:
+        raise ResumeSkillCandidateNotFoundError("Resume skill candidate not found")
+    candidate, resume, skill = result
+    if candidate.decision == "dismissed":
+        return _resume_skill_candidate_item(candidate, resume, skill)
+    if candidate.decision != "pending":
+        raise ResumeSkillCandidateDecisionConflictError(
+            "Only pending resume skill candidates can be dismissed"
+        )
+    candidate.decision = "dismissed"
+    candidate.decided_at = _utcnow()
+    candidate.updated_at = candidate.decided_at
+    db.commit()
+    return _resume_skill_candidate_item(candidate, resume, skill)
+
+
+def delete_resume_skill_candidate(
+    db: Session,
+    workspace_id: str,
+    user_id: str,
+    candidate_id: str,
+) -> None:
+    workspace = get_workspace_for_user(db, workspace_id, user_id)
+    candidate = db.scalar(
+        select(ResumeSkillCandidate).where(
+            ResumeSkillCandidate.id == candidate_id,
+            ResumeSkillCandidate.workspace_id == workspace.id,
+        )
+    )
+    if candidate is None:
+        raise ResumeSkillCandidateNotFoundError("Resume skill candidate not found")
+    if candidate.decision == "confirmed":
+        skill_state = db.get(WorkspaceSkillState, (workspace.id, candidate.skill_id))
+        if (
+            skill_state is not None
+            and skill_state.provenance_kind == "resume_confirmed"
+            and skill_state.provenance_resume_version_id == candidate.resume_version_id
+        ):
+            skill_state.provenance_kind = "manual"
+            skill_state.provenance_resume_version_id = None
+            skill_state.updated_at = _utcnow()
+    db.delete(candidate)
+    db.commit()
 
 
 def _role_skill_item(

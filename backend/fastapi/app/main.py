@@ -44,7 +44,9 @@ async def lifespan(app: FastAPI):
     engine = create_db_engine()
     app.state.db_engine = engine
     app.state.db_session_factory = create_session_factory(engine)
-    if inspect(engine).has_table("skill_catalog_versions"):
+    if inspect(engine).has_table("skill_catalog_versions") and inspect(engine).has_table(
+        "skill_aliases"
+    ):
         with app.state.db_session_factory() as db:
             seed_skill_catalogs(db)
     else:

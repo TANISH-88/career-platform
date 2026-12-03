@@ -1,12 +1,19 @@
 from datetime import datetime, timezone
 import threading
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config.constants import MAX_RESUME_VERSIONS_PER_WORKSPACE
-from app.db.models import Prediction, ResumeVersion, SkillProfile, Workspace
+from app.db.models import (
+    Prediction,
+    ResumeSkillCandidate,
+    ResumeVersion,
+    SkillProfile,
+    Workspace,
+    WorkspaceSkillState,
+)
 from app.schemas.prediction import TopRole
 from app.schemas.workspace import (
     PredictionHistoryItem,
@@ -15,6 +22,7 @@ from app.schemas.workspace import (
 )
 from app.services.feature_mapper import FeatureMapper
 from app.services.predictor import PredictorService
+from app.services.skill_matching import SkillMatch
 
 
 class WorkspaceNotFoundError(Exception):
@@ -217,6 +225,9 @@ def create_workspace_resume_version(
     predictor: PredictorService,
     model_version: str,
     parser_model: str,
+    skill_suggestions_consent: bool = False,
+    skill_catalog_version_id: str | None = None,
+    skill_matches: list[SkillMatch] | None = None,
 ) -> ResumeVersionResponse:
     """Persist derived-only LLM skill scores and ML prediction for a workspace resume upload.
 
@@ -263,17 +274,48 @@ def create_workspace_resume_version(
             top_k=top_k_payload,
             model_version=model_version,
             parser_model=parser_model,
+            skill_suggestions_consented_at=now if skill_suggestions_consent else None,
+            skill_suggestions_catalog_version_id=(
+                skill_catalog_version_id if skill_suggestions_consent else None
+            ),
         )
         db.add(version)
+        db.flush()
+        if skill_suggestions_consent and skill_matches:
+            if skill_catalog_version_id is None:
+                from app.services.skill_gap_service import CatalogIntegrityError
+
+                raise CatalogIntegrityError(
+                    "A pinned catalog version is required for resume skill matching"
+                )
+            from app.services.skill_gap_service import create_resume_skill_candidates
+
+            create_resume_skill_candidates(
+                db=db,
+                workspace_id=workspace.id,
+                resume_version_id=version.id,
+                catalog_version_id=skill_catalog_version_id,
+                matches=skill_matches,
+            )
         workspace.updated_at = now
         workspace.last_opened_at = now
         try:
             db.commit()
         except IntegrityError as exc:
             db.rollback()
-            raise ResumeVersionLimitError(
-                "Concurrent resume upload conflict; please retry."
-            ) from exc
+            constraint_name = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+            sqlite_unique_message = (
+                "UNIQUE constraint failed: "
+                "resume_versions.workspace_id, resume_versions.version_number"
+            )
+            if (
+                constraint_name == "uq_resume_versions_workspace_version"
+                or sqlite_unique_message in str(exc.orig)
+            ):
+                raise ResumeVersionLimitError(
+                    "Concurrent resume upload conflict; please retry."
+                ) from exc
+            raise
         db.refresh(version)
 
     return ResumeVersionResponse(
@@ -332,6 +374,24 @@ def delete_workspace_resume_version(
     )
     if version is None:
         raise ResumeVersionNotFoundError("Resume version not found")
+    db.execute(
+        update(WorkspaceSkillState)
+        .where(
+            WorkspaceSkillState.workspace_id == workspace.id,
+            WorkspaceSkillState.provenance_resume_version_id == version.id,
+        )
+        .values(
+            provenance_kind="manual",
+            provenance_resume_version_id=None,
+            updated_at=_utcnow(),
+        )
+    )
+    db.execute(
+        delete(ResumeSkillCandidate).where(
+            ResumeSkillCandidate.workspace_id == workspace.id,
+            ResumeSkillCandidate.resume_version_id == version.id,
+        )
+    )
     db.delete(version)
     workspace.updated_at = _utcnow()
     db.commit()
@@ -343,6 +403,29 @@ def delete_all_workspace_resume_versions(
     user_id: str,
 ) -> None:
     workspace = get_workspace_for_user(db, workspace_id, user_id)
+    resume_version_ids = list(
+        db.scalars(
+            select(ResumeVersion.id).where(ResumeVersion.workspace_id == workspace.id)
+        ).all()
+    )
+    if resume_version_ids:
+        db.execute(
+            update(WorkspaceSkillState)
+            .where(
+                WorkspaceSkillState.workspace_id == workspace.id,
+                WorkspaceSkillState.provenance_resume_version_id.in_(resume_version_ids),
+            )
+            .values(
+                provenance_kind="manual",
+                provenance_resume_version_id=None,
+                updated_at=_utcnow(),
+            )
+        )
+        db.execute(
+            delete(ResumeSkillCandidate).where(
+                ResumeSkillCandidate.workspace_id == workspace.id
+            )
+        )
     db.execute(delete(ResumeVersion).where(ResumeVersion.workspace_id == workspace.id))
     workspace.updated_at = _utcnow()
     db.commit()

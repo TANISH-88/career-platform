@@ -527,6 +527,8 @@ test("CP21 workspace resume versions client enforces consent, lists, deletes, an
     }
     if (url === "/api/workspaces/ws-1/resume-versions" && opts.method === "POST") {
       const consent = opts.body?.get("consent");
+      const skillMatchingConsent = opts.body?.get("skill_matching_consent");
+      assert.equal(skillMatchingConsent, consent);
       if (consent !== "true") {
         return jsonResponse(422, { detail: "Explicit consent is required" });
       }
@@ -563,7 +565,7 @@ test("CP21 workspace resume versions client enforces consent, lists, deletes, an
     (err) => err instanceof ApiError && err.status === 422
   );
 
-  const created = await client.uploadWorkspaceResumeVersion("ws-1", fakeFile, true);
+  const created = await client.uploadWorkspaceResumeVersion("ws-1", fakeFile, true, true);
   assert.equal(created.version_number, 1);
   assert.equal(created.predicted_role, "Software Developer");
 
@@ -624,6 +626,11 @@ test("Skill Gap client methods use the catalog and authenticated workspace route
   await client.setWorkspaceSkillState("ws-1", "skill-id", "learning");
   await client.getWorkspaceSkillGap("ws-1", "api-specialist");
   await client.deleteWorkspaceSkillState("ws-1", "skill-id");
+  await client.listResumeSkillCandidates("ws-1");
+  await client.listResumeSkillCandidates("ws-1", "rv-1");
+  await client.confirmResumeSkillCandidate("ws-1", "candidate-id", "existing");
+  await client.dismissResumeSkillCandidate("ws-1", "candidate-id");
+  await client.deleteResumeSkillCandidate("ws-1", "candidate-id");
 
   assert.deepEqual(
     calls.map(({ url, method }) => [url, method]),
@@ -637,8 +644,14 @@ test("Skill Gap client methods use the catalog and authenticated workspace route
       ["/api/workspaces/ws-1/skills/skill-id", "PUT"],
       ["/api/workspaces/ws-1/skill-gaps?role_id=api-specialist", "GET"],
       ["/api/workspaces/ws-1/skills/skill-id", "DELETE"],
+      ["/api/workspaces/ws-1/resume-skill-candidates", "GET"],
+      ["/api/workspaces/ws-1/resume-skill-candidates?resume_version_id=rv-1", "GET"],
+      ["/api/workspaces/ws-1/resume-skill-candidates/candidate-id/confirm", "POST"],
+      ["/api/workspaces/ws-1/resume-skill-candidates/candidate-id/dismiss", "POST"],
+      ["/api/workspaces/ws-1/resume-skill-candidates/candidate-id", "DELETE"],
     ]
   );
   assert.deepEqual(JSON.parse(calls[4].body), { role_ids: ["api-specialist"] });
   assert.deepEqual(JSON.parse(calls[6].body), { state: "learning" });
+  assert.deepEqual(JSON.parse(calls[11].body), { state: "existing" });
 });

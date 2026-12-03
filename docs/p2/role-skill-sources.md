@@ -67,3 +67,33 @@ The table reports each occupation's four highest O*NET Essential Skills importan
 Use O*NET's **Skills**, **Knowledge**, and relevant **Software Skills/technology** data, plus ESCO skill/competence concepts and occupation relationships. Do not import O*NET **Work Styles**, interests, abilities, or personality-like items as catalog skills. ESCO terms must also be screened for observable skill/knowledge meaning before inclusion.
 
 In particular, none of the existing ML personality/values inputs (Openness, `Conscientousness` as currently spelled in the model inputs, Extraversion, Agreeableness, `Emotional_Range`, Conversation, Openness to Change, Hedonism, Self-enhancement, and Self-transcendence) may be represented as skill IDs, used as role-skill weights, or converted into existing/learning states. Existing model features such as “Programming Skills,” “Project Management,” and “Communication skills” are not automatically user-confirmed catalog skills either; a user must create progress through the P2 skill workflow.
+
+## 2026.2 draft: role-specific technical skills
+
+The versioned [2026.2 catalog draft](./catalog-draft/skill_catalog_2026_2.json) is a proposed supplement to 2026.1 and is intentionally stored outside `backend/fastapi/app/catalog/`, the runtime seed directory. It preserves all 16 role IDs and every existing skill ID, then adds `Machine Learning`, `SQL`, `REST API Development`, and `API Testing` with deterministic stable IDs and role-specific aliases. The draft keeps 12 requirements for each role and proposes focused changes for AI/ML Specialist, API Specialist, Application Support Engineer, Database Administrator, Software Developer, and Software Tester.
+
+The proposed sources are:
+
+| Draft skill | Evidence and mapping | License/data boundary |
+|---|---|---|
+| Python | Existing O*NET 31.0 Software Skills workplace-example source (`2.E.7.e`); proposed as a requirement for AI/ML, API, database administration, and software development. | Retains the existing O*NET 31.0 CC BY 4.0 attribution. Added aliases such as “Python 3” are internal curation and require review. |
+| Machine Learning | [O*NET Data Scientists profile, 15-2051.00](https://www.onetonline.org/link/details/15-2051.00) explicitly describes machine learning in data-science work. | Occupation-code source is contextual evidence for an internally curated skill, not a standalone O*NET-rated skill. |
+| SQL | [O*NET Database Administrators](https://www.onetonline.org/link/summary/15-1242.00), [Data Scientists](https://www.onetonline.org/link/details/15-2051.00), [Software Developers](https://www.onetonline.org/link/details/15-1252.00), and [Computer Systems Analysts](https://www.onetonline.org/link/summary/15-1211.00) profiles supply occupational context for the role associations. | The label and cross-role mapping are internally curated. No job-posting prevalence values are imported. |
+| REST API Development | [O*NET Software Developers profile, 15-1252.00](https://www.onetonline.org/link/details/15-1252.00) supplies the broader software-development occupational context. | REST-specific wording and association are internal specialization curation, not an O*NET rating. O*NET Online demand pages identify Lightcast as the job-postings source; those demand labels/counts are excluded from this draft. |
+| API Testing | [O*NET Software Quality Assurance Analysts and Testers profile, 15-1253.00](https://www.onetonline.org/link/details/15-1253.00) supplies testing occupation context. | The API-specific skill and aliases are internally curated, not an O*NET rating. |
+
+O*NET's [31.0 Software Skills data dictionary](https://www.onetcenter.org/dictionary/31.0/csv/software_skills.html) describes its workplace examples, element IDs, and hot/in-demand fields. O*NET's [release archive](https://www.onetcenter.org/db_releases.html) identifies 31.0 as the August 2026 production release; the downloadable database uses [CC BY 4.0](https://www.onetcenter.org/license_db.html). The draft contains the required O*NET attribution and modification notices. O*NET OnLine's profile/demand pages may combine database content with Lightcast job-postings information; the draft does not claim that Lightcast data is CC BY, and it does not copy Lightcast-derived percentages, counts, or labels.
+
+Every new domain requirement has raw weight `1.0` under `curated_role_domain_skill_v1`; that value is an internal equal-weight proposal and not an O*NET importance score. Reviewers should confirm these weights and the selected role associations rather than infer them from employer demand. ESCO is still not imported; no ESCO concept URI or license claim is made for 2026.2.
+
+### Human-review gate
+
+Catalog `2026.2` has `status: draft`, `curation.status: pending_human_review`, and no reviewer identity/date. The seed loader rejects non-published catalogs, and its non-recursive runtime catalog scan does not include this file. Before changing the draft to a publishable release, a human reviewer must:
+
+- Confirm each new stable skill ID, canonical label, family, definition, alias, and token-normalization behavior.
+- Confirm each role-specific skill association and ensure the curated 12-skill role lists are relevant and non-duplicative.
+- Approve or revise each equal-weight proposal and preserve source `IM` values only for actual O*NET rated Essential Skills.
+- Verify O*NET release/version, source codes, occupation context, CC BY attribution, modification notes, and the explicit exclusion of Lightcast job-posting content.
+- Record reviewer name/date and rationale in the release metadata; then publish as a new immutable catalog version in a separate reviewed change.
+
+Until that review is recorded, `2026.2` is not served, seeded, or treated as the final P2 catalog. The current published release remains `2026.1`.

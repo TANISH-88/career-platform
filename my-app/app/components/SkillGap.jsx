@@ -76,7 +76,7 @@ function SkillGroup({ title, skills, state, onStateChange, onRemove, disabled })
   );
 }
 
-export default function SkillGap({ workspaceId, api }) {
+export default function SkillGap({ workspaceId, api, refreshKey = 0 }) {
   const [roleOptions, setRoleOptions] = useState([]);
   const [selectedRoles, setSelectedRoles] = useState([]);
   const [gaps, setGaps] = useState([]);
@@ -118,7 +118,7 @@ export default function SkillGap({ workspaceId, api }) {
     } finally {
       setLoading(false);
     }
-  }, [api, workspaceId]);
+  }, [api, workspaceId, refreshKey]);
 
   useEffect(() => {
     reload();

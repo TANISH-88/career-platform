@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     Numeric,
     String,
@@ -171,15 +172,17 @@ class Prediction(Base):
 
 
 class ResumeVersion(Base):
-    """Derived-only resume analysis snapshot linked to a workspace (CP21).
+    """Derived-only resume analysis snapshot and optional local-match consent (CP21/P2).
 
     Privacy invariant: NEVER stores raw resume file bytes, filenames, or extracted plaintext.
-    Stores only the 14 LLM-derived skill scores and ML prediction output.
+    Stores derived estimates, prediction output, and optional skill-matching consent metadata.
+    Matched skill candidates are persisted separately by stable catalog ID.
     """
 
     __tablename__ = "resume_versions"
     __table_args__ = (
         UniqueConstraint("workspace_id", "version_number", name="uq_resume_versions_workspace_version"),
+        UniqueConstraint("workspace_id", "id", name="uq_resume_versions_workspace_id"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
@@ -195,6 +198,14 @@ class ResumeVersion(Base):
     top_k: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
     model_version: Mapped[str] = mapped_column(String(64), nullable=False)
     parser_model: Mapped[str] = mapped_column(String(64), nullable=False)
+    skill_suggestions_consented_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    skill_suggestions_catalog_version_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("skill_catalog_versions.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     workspace: Mapped["Workspace"] = relationship(back_populates="resume_versions")
@@ -328,6 +339,55 @@ class SkillSourceRecord(Base):
     modifications: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class SkillAlias(Base):
+    __tablename__ = "skill_aliases"
+    __table_args__ = (
+        Index(
+            "ix_skill_aliases_catalog_version_id_skill_id",
+            "catalog_version_id",
+            "skill_id",
+        ),
+        UniqueConstraint(
+            "catalog_version_id",
+            "locale",
+            "normalized_alias",
+            name="uq_skill_aliases_version_locale_alias",
+        ),
+        ForeignKeyConstraint(
+            ["catalog_version_id", "skill_id", "source_record_id"],
+            [
+                "skill_source_records.catalog_version_id",
+                "skill_source_records.skill_id",
+                "skill_source_records.id",
+            ],
+            ondelete="CASCADE",
+            name="fk_skill_aliases_source_record",
+        ),
+        CheckConstraint(
+            "alias_kind IN ('canonical', 'source', 'curated')",
+            name="ck_skill_aliases_kind",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    catalog_version_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("skill_catalog_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    skill_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("skills.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_record_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    locale: Mapped[str] = mapped_column(String(16), nullable=False)
+    alias: Mapped[str] = mapped_column(String(200), nullable=False)
+    normalized_alias: Mapped[str] = mapped_column(String(240), nullable=False)
+    alias_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    normalization_notes: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class RoleSkillRequirement(Base):
     __tablename__ = "role_skill_requirements"
     __table_args__ = (
@@ -426,6 +486,10 @@ class WorkspaceSkillState(Base):
             "state IN ('existing', 'learning')",
             name="ck_workspace_skill_states_state",
         ),
+        CheckConstraint(
+            "provenance_kind IN ('manual', 'resume_confirmed')",
+            name="ck_workspace_skill_states_provenance_kind",
+        ),
     )
 
     workspace_id: Mapped[str] = mapped_column(
@@ -440,9 +504,80 @@ class WorkspaceSkillState(Base):
         primary_key=True,
     )
     state: Mapped[str] = mapped_column(String(16), nullable=False)
+    provenance_kind: Mapped[str] = mapped_column(
+        String(24), default="manual", server_default="manual", nullable=False
+    )
+    provenance_resume_version_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("resume_versions.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
     )
 
     workspace: Mapped["Workspace"] = relationship(back_populates="skill_states")
+
+
+class ResumeSkillCandidate(Base):
+    __tablename__ = "resume_skill_candidates"
+    __table_args__ = (
+        Index(
+            "ix_resume_skill_candidates_workspace_id_resume_version_id",
+            "workspace_id",
+            "resume_version_id",
+        ),
+        Index(
+            "ix_resume_skill_candidates_workspace_id_decision",
+            "workspace_id",
+            "decision",
+        ),
+        UniqueConstraint(
+            "resume_version_id",
+            "skill_id",
+            name="uq_resume_skill_candidates_version_skill",
+        ),
+        ForeignKeyConstraint(
+            ["workspace_id", "resume_version_id"],
+            ["resume_versions.workspace_id", "resume_versions.id"],
+            ondelete="CASCADE",
+            name="fk_resume_skill_candidates_resume_version",
+        ),
+        CheckConstraint(
+            "match_method IN ('canonical', 'source', 'curated')",
+            name="ck_resume_skill_candidates_match_method",
+        ),
+        CheckConstraint(
+            "decision IN ('pending', 'confirmed', 'dismissed')",
+            name="ck_resume_skill_candidates_decision",
+        ),
+        CheckConstraint(
+            "confirmed_state IS NULL OR confirmed_state IN ('existing', 'learning')",
+            name="ck_resume_skill_candidates_confirmed_state",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    resume_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    catalog_version_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("skill_catalog_versions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    skill_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("skills.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    matcher_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    match_method: Mapped[str] = mapped_column(String(16), nullable=False)
+    decision: Mapped[str] = mapped_column(String(16), default="pending", nullable=False)
+    confirmed_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

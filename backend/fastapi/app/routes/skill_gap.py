@@ -9,6 +9,8 @@ from app.schemas.skill_gap import (
     CareerRoleSkillsResponse,
     SkillCatalogResponse,
     SkillGapResponse,
+    ResumeSkillCandidateDecisionRequest,
+    ResumeSkillCandidateItem,
     WorkspaceCareerRolesResponse,
     WorkspaceSkillItem,
     WorkspaceSkillStateRequest,
@@ -20,6 +22,8 @@ from app.services.skill_gap_service import (
     CareerRoleNotSelectedError,
     CatalogVersionNotFoundError,
     InvalidCareerRoleSelectionError,
+    ResumeSkillCandidateDecisionConflictError,
+    ResumeSkillCandidateNotFoundError,
     SkillNotFoundError,
     get_career_role_skills,
     get_skill_catalog,
@@ -30,10 +34,111 @@ from app.services.skill_gap_service import (
     replace_workspace_career_roles,
     set_workspace_skill_state,
     delete_workspace_skill_state,
+    confirm_resume_skill_candidate,
+    delete_resume_skill_candidate,
+    dismiss_resume_skill_candidate,
+    list_resume_skill_candidates,
 )
 from app.services.workspace_service import WorkspaceNotFoundError
 
 skill_gap_router = APIRouter(tags=["skill-gap"])
+
+
+@skill_gap_router.get(
+    "/workspaces/{workspace_id}/resume-skill-candidates",
+    response_model=list[ResumeSkillCandidateItem],
+)
+def list_resume_skill_candidates_route(
+    workspace_id: str,
+    resume_version_id: str | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return list_resume_skill_candidates(
+            db=db,
+            workspace_id=workspace_id,
+            user_id=current_user.id,
+            resume_version_id=resume_version_id,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@skill_gap_router.post(
+    "/workspaces/{workspace_id}/resume-skill-candidates/{candidate_id}/confirm",
+    response_model=ResumeSkillCandidateItem,
+)
+def confirm_resume_skill_candidate_route(
+    workspace_id: str,
+    candidate_id: str,
+    payload: ResumeSkillCandidateDecisionRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return confirm_resume_skill_candidate(
+            db=db,
+            workspace_id=workspace_id,
+            user_id=current_user.id,
+            candidate_id=candidate_id,
+            state=payload.state,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumeSkillCandidateNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumeSkillCandidateDecisionConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@skill_gap_router.post(
+    "/workspaces/{workspace_id}/resume-skill-candidates/{candidate_id}/dismiss",
+    response_model=ResumeSkillCandidateItem,
+)
+def dismiss_resume_skill_candidate_route(
+    workspace_id: str,
+    candidate_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return dismiss_resume_skill_candidate(
+            db=db,
+            workspace_id=workspace_id,
+            user_id=current_user.id,
+            candidate_id=candidate_id,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumeSkillCandidateNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumeSkillCandidateDecisionConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@skill_gap_router.delete(
+    "/workspaces/{workspace_id}/resume-skill-candidates/{candidate_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_resume_skill_candidate_route(
+    workspace_id: str,
+    candidate_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        delete_resume_skill_candidate(
+            db=db,
+            workspace_id=workspace_id,
+            user_id=current_user.id,
+            candidate_id=candidate_id,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumeSkillCandidateNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @skill_gap_router.get("/skill-catalog", response_model=SkillCatalogResponse)

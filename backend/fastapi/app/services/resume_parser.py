@@ -6,6 +6,7 @@ import io
 import math
 import os
 import zipfile
+from collections.abc import Callable
 
 import pdfplumber
 import docx
@@ -106,10 +107,12 @@ def extract_and_score_resume(
     filename: str | None,
     content_type: str | None,
     parser: "ResumeParser",
+    on_extracted_text: Callable[[str], None] | None = None,
 ) -> tuple[ParsedResumeResponse, list[float]]:
-    """Validate upload limits/type, extract text in memory, and return derived scores only.
+    """Validate and score a resume while keeping extracted text transient.
 
-    Raw file bytes and extracted plaintext never leave this call frame or get logged.
+    Raw bytes and plaintext are not persisted or logged. An optional callback may process the
+    in-memory text locally; the text itself is never returned.
     """
     if len(file_bytes) > MAX_RESUME_BYTES:
         raise ResumeValidationError(413, "File too large. Maximum allowed size is 5 MB.")
@@ -138,6 +141,9 @@ def extract_and_score_resume(
         raise ResumeValidationError(
             502, "Skill extraction service unavailable. Please try again later."
         ) from exc
+
+    if on_extracted_text is not None:
+        on_extracted_text(text)
 
     ordered_scores = [float(getattr(parsed, key)) for key in ORDERED_SCORE_KEYS]
     return parsed, ordered_scores

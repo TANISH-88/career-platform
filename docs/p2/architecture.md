@@ -109,19 +109,20 @@ O*NET importance ratings can inform weights where the chosen data field is appro
 
 ## 6. Resume-derived skill confirmation and deletion
 
-The current P1 `ResumeVersion` stores only the 14 derived scores, prediction, and model metadata; it stores no original bytes, filename, or extracted text. Existing P1 versions therefore cannot be retroactively mined for catalog skills. Skill suggestions can only be produced during a new upload while text is transient.
+The P1 `ResumeVersion` stores no original bytes, filename, or extracted text. P2 additionally stores an optional local-matching consent timestamp and the pinned catalog version used for that upload; candidates store stable skill/catalog IDs and match/decision metadata only. Existing P1 versions cannot be retroactively mined for catalog skills.
 
-Proposed flow:
+Implemented flow:
 
-1. Keep the existing P1 consent for sending extracted text to Gemini for score estimation. Add a separate, unchecked `derive_skill_suggestions` opt-in that explains the local catalog matching purpose.
-2. During the same request, run deterministic whole-phrase/alias matching against the workspace's pinned catalog version. Do not send additional text to a model for this feature.
-3. Persist only candidate skill IDs, confidence/match metadata, matcher/catalog versions, optional coarse section, and decision state. Do not store the resume phrase, excerpt, page text, filename, or binary.
-4. Show candidates immediately with **Add as existing**, **I'm learning this**, and **Dismiss** actions. A confirmed candidate creates/updates `workspace_skill_states` only after the user action. A dismissed candidate never changes coverage.
-5. Do not overwrite an existing manually tracked state with a resume candidate; report it as already tracked.
+1. Keep the existing P1 consent for sending extracted text to Gemini for score estimation. A separate, unchecked `skill_matching_consent` opt-in is required for local catalog matching.
+2. During the same request, run deterministic whole-phrase/alias matching against the workspace's pinned published catalog. The optional callback sees plaintext only in memory; no text is returned from the parser helper, logged, or persisted.
+3. Persist matched skill IDs, matcher/catalog versions, match method, and decision state. Do not store the resume phrase, excerpt, page text, filename, or binary.
+4. Show candidates with **Confirm existing**, **Confirm learning**, and **Dismiss** actions. Pending or dismissed candidates never contribute to coverage. Confirmation creates/updates `workspace_skill_states`; learning remains excluded from completed coverage.
+5. A candidate cannot overwrite a manually tracked state. If the requested state conflicts with the manual state, the user must change it in the tracked-skills section first.
 
 Deletion rules:
 
-- Deleting one or all resume versions removes linked candidate records. A confirmed skill state remains because the user has separately asserted it; its `provenance_resume_version_id` becomes `NULL`. The user can remove that state through the normal skill-inventory action.
+- Deleting one or all resume versions removes linked candidate records. Confirmed skill state remains because the user separately affirmed it; its provenance is converted to manual and the resume reference is cleared.
+- Deleting a candidate never silently removes confirmed workspace progress. If that candidate was the active resume provenance, the skill state remains and its provenance becomes manual.
 - Deleting a workspace cascades all workspace-owned P2 data.
 - Deleting a skill from a workspace removes only that workspace's state. It does not delete the global catalog concept or an unrelated role selection.
 - Deleting or retiring a catalog concept does not erase historical progress; publish a replacement mapping and require explicit migration/review.
@@ -142,10 +143,11 @@ Paths are relative to the existing backend API root. Workspace operations use th
 | `DELETE /workspaces/{id}/skills/{skill_id}` | Authenticated | Remove that workspace state. |
 | `GET /workspaces/{id}/skill-gaps?role_id=...` | Authenticated | Return pinned version, role, weighted percentages, and required skills partitioned into existing/learning/missing. |
 | `PUT /workspaces/{id}/skill-catalog-version` | Authenticated | Explicitly upgrade/rebind to a published version; return changed, retired, and replacement concepts. |
-| `POST /workspaces/{id}/resume-versions` | Authenticated + existing consent | Add optional `derive_skill_suggestions=false`; if explicitly true, return normalized candidates created during that same transient upload. |
-| `GET /workspaces/{id}/resume-versions/{version_id}/skill-candidates` | Authenticated | List pending/decided candidates for that owned resume version. |
-| `POST /workspaces/{id}/resume-skill-candidates/{candidate_id}/confirm` | Authenticated | Body `{ "state": "existing" | "learning" }`; atomically records user state and candidate decision. |
+| `POST /workspaces/{id}/resume-versions` | Authenticated + existing consent | Optional `skill_matching_consent=false`; if true, locally matches against the pinned catalog and records consent/catalog metadata. |
+| `GET /workspaces/{id}/resume-skill-candidates?resume_version_id=...` | Authenticated | List pending/decided candidates for the workspace or one owned resume version. |
+| `POST /workspaces/{id}/resume-skill-candidates/{candidate_id}/confirm` | Authenticated | Body `{ "state": "existing" | "learning" }`; records user confirmation and candidate decision. |
 | `POST /workspaces/{id}/resume-skill-candidates/{candidate_id}/dismiss` | Authenticated | Record dismissal without creating a workspace skill state. |
+| `DELETE /workspaces/{id}/resume-skill-candidates/{candidate_id}` | Authenticated | Delete suggestion metadata; confirmed skill state is retained and provenance detached. |
 
 Use `422` for malformed/unsupported states, `404` for ownership or missing-resource failures, and `409` for stale catalog versions or conflicting candidate decisions. Keep existing prediction and resume-score response fields unchanged; skill catalog IDs are separate from ML output labels.
 
@@ -157,7 +159,7 @@ Add a **Skill Gap** section to the existing workspace detail page (`/workspaces/
 - For each selected role, show catalog version, weighted coverage, learning weight, and missing weight. Label that learning is not counted as completed coverage.
 - List required skills in three groups: Existing, Learning, Missing. Let the user change a state or remove it. Include a separate “My other skills” inventory.
 - Show source/proxy notes and source links on role and skill detail. Keep source attribution visible in the catalog/about view.
-- In the resume upload form, show a separate opt-in for skill suggestions. Present suggestions as pending review; do not mark them existing or update percentages until confirmation.
+- In the resume upload form, show a separate local-matching opt-in for skill suggestions. Present suggestions as pending review; do not mark them existing or update percentages until confirmation.
 - Deleting a resume should explain that pending suggestions from that resume are removed, while previously confirmed workspace skills remain until the user removes them.
 - Preserve the current disclaimer that predictions and personality estimates are informational, and do not present personality dimensions as skills or readiness measures.
 
@@ -209,7 +211,7 @@ Implemented API surface:
 - Workspace role selections and skill states are independent of ML predictions. Workspace endpoints enforce ownership; a workspace is pinned to the current catalog release on first use.
 - Gap responses partition required skills into `existing`, `learning`, and computed `missing`; they include plain counts, normalized weights, and weighted percentages. Only `existing` contributes to weighted coverage.
 
-The Skill Gap workspace section supports independent role selection, manual `existing`/`learning` state changes and deletion, weighted coverage, plain counts, and visible catalog source/license details. Resume-derived matching, candidate persistence, and any upload-flow changes remain out of scope for Part B and are deferred to Part C.
+The Skill Gap workspace section supports independent role selection, manual `existing`/`learning` state changes and deletion, weighted coverage, plain counts, and visible catalog source/license details. Part C adds the separate consent-gated local matcher and candidate review flow described below.
 
 Verification completed locally:
 
@@ -227,3 +229,13 @@ Verification completed locally:
 | Docker build and smoke test | Passed in GitHub CI. |
 
 GitHub CI run [46488500300](https://github.com/TANISH-88/career-platform/actions/runs/46488500300) passed all backend, frontend, PostgreSQL integration, and Docker jobs for commit `15da3ea`. The candidate-evaluation workflow was not triggered. No holdout evaluation, candidate training, ML pipeline change, deployment, or merge was performed as part of Part B.
+
+## 12. Part C implementation and review gate
+
+Part C adds deterministic phrase matching over the pinned catalog's canonical/source/curated aliases. The matcher applies Unicode normalization, case folding, token boundaries, stable skill IDs, and a recorded matcher version (`catalog-phrase-v1`). It does not use Gemini output, model predictions, or the 14 ML features as skill evidence.
+
+`POST /workspaces/{workspace_id}/resume-versions` now accepts separate `consent` (existing Gemini processing) and `skill_matching_consent` booleans. With local matching consent, the resume text is consumed in memory, then discarded; only pending candidate IDs and match metadata persist. Candidates require an explicit confirmation before creating/updating workspace skill progress. Cross-user candidate requests return 404. Removing a candidate or deleting its resume cannot erase the separately confirmed workspace skill.
+
+Catalog relevance changes are delivered as [the 2026.2 draft](./catalog-draft/skill_catalog_2026_2.json), outside the runtime seed directory. It preserves all existing stable IDs, all 16 role IDs, and 12 requirements per role; adds Machine Learning, SQL, REST API Development, and API Testing skills; and adds role-specific Python/SQL/API requirements and aliases. The draft is marked `pending_human_review`; it is not seeded or exposed by the API and must not be published until a human reviewer verifies relevance, role associations, aliases, weights, source records, and licensing. O*NET 31.0 is CC BY 4.0; curated profile associations are identified as internal curation, and Lightcast job-posting counts/labels are not copied.
+
+Verification evidence and the human-review checklist are recorded in [Part C verification](./part-c-verification.md).
