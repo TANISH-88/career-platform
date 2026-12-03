@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Features from "../../components/Features";
+import SkillGap from "../../components/SkillGap";
 import WorkspaceResumeVersions from "../../components/WorkspaceResumeVersions";
 import { useAuth } from "../../components/AuthContext";
 import { ORDERED_SKILL_KEYS, valuesArrayToMap } from "../../../lib/continuePopupLogic.mjs";
@@ -37,6 +38,7 @@ export default function WorkspaceDetailPage() {
   const [notFound, setNotFound] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [predicting, setPredicting] = useState(false);
+  const [skillGapRefreshKey, setSkillGapRefreshKey] = useState(0);
 
   const loadWorkspaceData = useCallback(async () => {
     if (!workspaceId) return;
@@ -238,7 +240,10 @@ export default function WorkspaceDetailPage() {
         onVersionsChange={reloadResumeVersions}
         onApplyScores={(mapped) => setValues((prev) => ({ ...prev, ...mapped }))}
         onWorkspaceDeleted={() => setNotFound(true)}
+        onSkillProgressChanged={() => setSkillGapRefreshKey((key) => key + 1)}
       />
+
+      <SkillGap workspaceId={workspaceId} api={api} refreshKey={skillGapRefreshKey} />
 
       <Features values={values} setValues={setValues} />
 

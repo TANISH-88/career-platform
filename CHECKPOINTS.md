@@ -1,11 +1,11 @@
 # CHECKPOINTS — Living Resume Career Platform
 
-> Progress: 21/30 genuinely verified | Status key: ✅ DONE | ⏳ PENDING VERIFICATION | ❌ NOT DONE | 🔲 OPEN (requires owner action)
+> Progress: 22/30 genuinely verified | Status key: ✅ DONE | ⏳ PENDING VERIFICATION | ❌ NOT DONE | 🔲 OPEN (requires owner action)
 >
 > Progress count: Only checkpoints with ALL required evidence satisfied are counted.
-> Foundation (CP1–CP6): 6 ✅ | Close M2 (CP7–CP12): 6 ✅ (ALL M2 CHECKPOINTS VERIFIED) | M3 (CP13–CP18): 6 ✅ | P1 (CP19–CP21): 3 ✅ | remaining: 0 ✅
+> Foundation (CP1–CP6): 6 ✅ | Close M2 (CP7–CP12): 6 ✅ (ALL M2 CHECKPOINTS VERIFIED) | M3 (CP13–CP18): 6 ✅ | P1 (CP19–CP21): 3 ✅ | P2 (CP22): 1 ✅ | remaining: 0 ✅
 >
-> **Note on M2, M3 & P1 closure:** All 6 M2 checkpoints (CP7–CP12), all 6 M3 checkpoints (CP13–CP18), and all 3 P1 checkpoints (CP19–CP21) are verified with CI and browser evidence. P2–P3 and M4 have not been started.
+> **Note on M2, M3, P1 & P2 closure:** All 6 M2 checkpoints (CP7–CP12), all 6 M3 checkpoints (CP13–CP18), all 3 P1 checkpoints (CP19–CP21), and P2 (CP22) are verified with CI and browser evidence. P3 and M4 have not been started.
 
 ---
 
@@ -354,7 +354,7 @@ Evidence: 847c9db and d07668e | git show origin/main:ml-training/MODEL_CARD.md -
 
 ## Product P1–P3
 
-> P1 (CP19–CP21) is ✅ DONE. Product phases P2–P3 (CP22–CP23) have NOT been started (❌ NOT DONE).
+> P1 (CP19–CP21) and P2 (CP22) are ✅ DONE. Product phase P3 (CP23) has NOT been started (❌ NOT DONE).
 
 ### CP19 — P1 Google login and a database; data tied to the account, not the browser
 
@@ -390,7 +390,18 @@ Evidence: 847c9db and d07668e | git show origin/main:ml-training/MODEL_CARD.md -
 
 **Goal:** P2 Role-skill list (about 10 roles) and gap analysis ("covers 8 of 10 core skills").
 
-**Status:** ❌ NOT DONE
+**Completion conditions:**
+- [x] Versioned, O*NET 31.0 (CC BY 4.0) attributed skill catalog covering all 16 career roles (`2026.1` + owner-approved `2026.2`, 53 skills, 192 role-skill requirements per release, deterministic normalization & weighted coverage)
+- [x] Independent workspace role selection & explicit `existing`/`learning`/computed `missing` tracking with `404` owner isolation (`alembic` revisions `b3c2a910d4f7` & `e6f4a1b2c3d4`)
+- [x] Separate consent-gated deterministic resume-skill matching (`catalog-phrase-v1`), candidate confirmation/dismissal, and provenance-preserving resume deletion (zero resume text/files persisted)
+- [x] Live Chrome E2E verification, PostgreSQL 16 migration & integration tests, backend/frontend suites, and CI passing
+
+**Status:** ✅ DONE
+
+**Evidence:**
+```
+Evidence: 15da3ea, b4a4520, and P2 catalog 2026.2 publication commit | Approved 2026.2 catalog (`backend/fastapi/app/catalog/skill_catalog_2026_2.json`, reviewed_by: "Tanish (Project Owner)", reviewed_on: "2026-12-04") | Local pytest: 97 passed, 5 skipped (Postgres gated on TEST_POSTGRES_URL) | ruff: All checks passed! | npm test: 12 passed | npm run build: ✓ Compiled successfully | Live Chrome verification (`docs/p2/browser-verification.md`): 2026.2 catalog, dual-consent PDF matching, confirmation/dismissal, resume deletion provenance, and reload persistence verified (0 post-reload console errors) | CI (b4a4520): https://github.com/TANISH-88/career-platform/actions/runs/47182823414 (all 4 jobs including PostgreSQL 16 integration passed; post-publication PR CI verified on push)
+```
 
 ---
 

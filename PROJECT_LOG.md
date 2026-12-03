@@ -10,6 +10,29 @@
 
 ---
 
+### Entry 28 — 2026-12-04 | P2 (CP22) — Skill-Gap Catalog (`2026.1` & Approved `2026.2`), Local Resume Matching, Live Browser Verification & P2 PR
+
+- **P2 Catalog & Domain Model (`docs/p2/architecture.md`, `docs/p2/role-skill-sources.md`, `backend/fastapi/app/catalog/skill_catalog_2026_1.json`, `backend/fastapi/app/catalog/skill_catalog_2026_2.json`, `alembic/versions/b3c2a910d4f7_p2_skill_gap_catalog.py`, `e6f4a1b2c3d4_p2_resume_skill_candidates.py`):**
+  - Published immutable `2026.1` catalog (16 roles, 49 skills, 50 source records, 192 requirements, O*NET 31.0 CC BY 4.0) and, following owner approval on `2026-12-04` (`reviewed_by: "Tanish (Project Owner)"`, `reviewed_on: "2026-12-04"`), published `2026.2` (53 skills, 57 source records with deterministic version-scoped UUIDv5 primary keys, 10 aliases, adding `Machine Learning`, `SQL`, `REST API Development`, and `API Testing` and updating 6 technical roles while keeping 12 requirements per role and preserving all 49 `2026.1` skill IDs).
+  - Public catalog routes (`GET /skill-catalog`, `GET /career-roles`, `GET /career-roles/{role_id}/skills`) and workspace-isolated skill-gap routes (`GET/PUT /workspaces/{id}/career-roles`, `GET /workspaces/{id}/skills`, `PUT/DELETE /workspaces/{id}/skills/{skill_id}`, `GET /workspaces/{id}/skill-gaps?role_id=...`) calculate deterministic normalized weights (`existing` counted in coverage; `learning` tracked separately without counting as completion; `missing` computed).
+  - Kept ML `ROLE_MAPPING`, `FeatureMapper`, `PredictorService`, 14-feature contract, and model artifacts completely untouched.
+
+- **Consent-Gated Local Resume Skill Matching (`app/services/skill_matching.py`, `app/routes/workspaces.py`, `app/routes/skill_gap.py`, `app/services/skill_gap_service.py`):**
+  - Added deterministic whole-phrase Unicode/case-folded matcher (`catalog-phrase-v1`) invoked transiently in memory only when separate `skill_matching_consent=true` is granted alongside P1 Gemini consent on `POST /workspaces/{id}/resume-versions` (never stores raw resume bytes, filenames, or plaintext).
+  - Added `GET /workspaces/{id}/resume-skill-candidates`, `POST .../confirm`, `POST .../dismiss`, and `DELETE ...` with `404` owner isolation and `409` protection against overwriting manual states; deleting a resume version or candidate cascades candidate rows while preserving confirmed `workspace_skill_states` (`provenance_kind` -> `manual`, `provenance_resume_version_id` -> `NULL`).
+
+- **Frontend UI (`my-app/app/components/SkillGap.jsx`, `WorkspaceResumeVersions.jsx`, `my-app/lib/apiClient.mjs`):**
+  - Built independent target-role selector, weighted coverage cards, `Existing` / `Currently learning` / `Missing` groups, tracked skills inventory, O*NET CC BY 4.0 source attribution drawer, separate local-matching consent checkbox, and candidate confirmation/dismissal UI.
+
+- **Live Chrome Verification ([docs/p2/browser-verification.md](docs/p2/browser-verification.md), [docs/p2/part-c-verification.md](docs/p2/part-c-verification.md)):**
+  - Verified `Skill catalog version 2026.2`, all 16 roles, manual state transitions (`AI ML Specialist` `14.5%` → `17.9%`, `API Specialist` `14.6%` → `18.3%`), live dual-consent `synthetic_resume.pdf` upload (`gemini-3.5-flash-lite` + `catalog-phrase-v1` matching `Python` and `Machine Learning`), `Confirm existing`, `Dismiss`, resume deletion (`v1` deleted → `204`, `Python` preserved as `manual`), full reload persistence, and zero post-reload console/network errors.
+
+- **Checkpoints & Evidence:**
+  - Marked `CP22` `✅ DONE` in `CHECKPOINTS.md` (progress `22/30`).
+  - `Evidence: b4a4520 (pre-publication Part C, CI run 47182823414: Backend, Frontend, PostgreSQL 16 migrations + 5 integration tests, Docker Smoke all green) & P2 2026.2 publication commit | pytest tests/ -> 97 passed, 5 skipped | ruff -> All checks passed! | ml-training/tests -> 17 passed | check_parity.py -> [PARITY OK] 0/160 mismatches | npm test -> 12 passed | npm run build -> ✓ Compiled successfully | PR CI verified on push`
+
+---
+
 ### Entry 27 — 2026-11-30 | P1 Hardening Part B — PostgreSQL Integration Tests, Docker Compose, Async Safety, Gemini Disclosure
 
 - **PostgreSQL Integration Testing (`backend/fastapi/tests/test_postgres_integration.py`, `.github/workflows/ci.yml`):**

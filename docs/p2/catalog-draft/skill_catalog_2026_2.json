@@ -1,0 +1,3640 @@
+{
+  "id": "41c6d386-1dfd-559b-926f-462999d96d08",
+  "version": "2026.2",
+  "status": "draft",
+  "created_at": "2026-12-01T00:00:00Z",
+  "source_releases": [
+    {
+      "source_name": "O*NET Database",
+      "release": "31.0",
+      "release_date": "2026-08",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "trademark_notice": "O*NET is a trademark of the U.S. Department of Labor, Employment and Training Administration."
+    }
+  ],
+  "curation": {
+    "status": "pending_human_review",
+    "base_catalog": "2026.1",
+    "review_gate": "This draft is excluded from runtime seeding and must not be published until a human reviewer approves skill relevance, role mappings, aliases, source records, license attribution, and weights.",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "selection_method": "Preserve all 16 selectable roles and stable IDs. Retain the six O*NET Essential Skills per role from 2026.1; replace selected generic workplace software examples only where curated domain-specific skills are proposed. All new domain associations and aliases are draft proposals requiring human review.",
+    "weighting_method": "Retain source Importance (IM) raw weights for O*NET Essential Skills. Existing software examples retain the 2026.1 curated equal raw weight. New role-domain skills use raw weight 1.0 under curated_role_domain_skill_v1; this is not an O*NET score. Normalize within each role and expose the method.",
+    "source_caution": "O*NET Online demand pages may include Lightcast job-posting data; no Lightcast counts, percentages, or labels were copied into this draft. Curated domain labels are explicitly distinguished from source-rated skills.",
+    "skill_personality_boundary": "All draft entries are observable technical skills. No ML personality or values feature is represented as a technical skill or used as resume-derived evidence."
+  },
+  "roles": [
+    {
+      "id": "ai-ml-specialist",
+      "display_name": "AI ML Specialist",
+      "model_label": "AI ML Specialist",
+      "model_class_index": 0,
+      "source": {
+        "id": "7c5d0cba-4caf-46fe-b1da-06beb1f1c1f9",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-2051.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-2051.00",
+        "match_kind": "proxy",
+        "match_notes": "Data Scientists profile; covers machine learning, data mining, model validation, and visualization.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-e",
+          "source_key": "essential:2.A.1.e",
+          "raw_weight": 4.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 4.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apache-spark",
+          "source_key": "software:2.E.6.m:apache-spark",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-python",
+          "source_key": "software:2.E.7.e:python",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-git",
+          "source_key": "software:2.E.5.c:git",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:machine-learning",
+          "source_key": "domain:machine-learning:data-scientist",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:database-sql",
+          "source_key": "domain:sql:data-scientist",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "api-specialist",
+      "display_name": "API Specialist",
+      "model_label": "API Specialist",
+      "model_class_index": 1,
+      "source": {
+        "id": "58223c5d-f123-4e12-9ee4-4d4ad933f862",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1252.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1252.00",
+        "match_kind": "proxy",
+        "match_notes": "Software Developers profile; API-specific terms are treated as a reviewed specialization.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apache-kafka",
+          "source_key": "software:2.E.7.b:apache-kafka",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-python",
+          "source_key": "software:2.E.7.e:python",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:database-sql",
+          "source_key": "domain:sql:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:rest-api-development",
+          "source_key": "domain:rest-api:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:api-testing",
+          "source_key": "domain:api-testing:software-tester",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "application-support-engineer",
+      "display_name": "Application Support Engineer",
+      "model_label": "Application Support Engineer",
+      "model_class_index": 2,
+      "source": {
+        "id": "e5feddf0-efc3-487e-9606-caf2e1ca7960",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1211.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1211.00",
+        "match_kind": "proxy",
+        "match_notes": "Computer Systems Analysts profile; includes applications analysis, troubleshooting, integration, and user assistance.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-atlassian-jira",
+          "source_key": "software:2.E.1.e:atlassian-jira",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-microsoft-power-bi",
+          "source_key": "software:2.E.6.m:microsoft-power-bi",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:database-sql",
+          "source_key": "domain:sql:systems-analyst",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:rest-api-development",
+          "source_key": "domain:rest-api:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "business-analyst",
+      "display_name": "Business Analyst",
+      "model_label": "Business Analyst",
+      "model_class_index": 3,
+      "source": {
+        "id": "e7f70c7a-56c2-4551-b867-b3f7f647cc6a",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "13-1111.00",
+        "source_uri": "https://www.onetonline.org/link/summary/13-1111.00",
+        "match_kind": "proxy",
+        "match_notes": "Management Analysts profile; a curated business and process-analysis proxy.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-atlassian-jira",
+          "source_key": "software:2.E.5.a:atlassian-jira",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-power-bi",
+          "source_key": "software:2.E.6.m:microsoft-power-bi",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-powerpoint",
+          "source_key": "software:2.E.4.f:microsoft-powerpoint",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-sharepoint",
+          "source_key": "software:2.E.5.b:microsoft-sharepoint",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "customer-service-executive",
+      "display_name": "Customer Service Executive",
+      "model_label": "Customer Service Executive",
+      "model_class_index": 4,
+      "source": {
+        "id": "b67ad280-7c0a-4a57-a813-8632072af3b6",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "43-4051.00",
+        "source_uri": "https://www.onetonline.org/link/summary/43-4051.00",
+        "match_kind": "proxy",
+        "match_notes": "Customer Service Representatives profile; a curated title and market proxy.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-outlook",
+          "source_key": "software:2.E.16.a:microsoft-outlook",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-adobe-acrobat",
+          "source_key": "software:2.E.5.b:adobe-acrobat",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-adobe-creative-cloud",
+          "source_key": "software:2.E.4.b:adobe-creative-cloud",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-adobe-illustrator",
+          "source_key": "software:2.E.4.b:adobe-illustrator",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "cyber-security-specialist",
+      "display_name": "Cyber Security Specialist",
+      "model_label": "Cyber Security Specialist",
+      "model_class_index": 5,
+      "source": {
+        "id": "9a9e5bf8-7f63-45ed-8224-c1610d7f25db",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1299.05",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1299.05",
+        "match_kind": "proxy",
+        "match_notes": "Information Security Engineers profile; engineering-oriented controls, vulnerability assessment, monitoring, and incident response.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-bash",
+          "source_key": "software:2.E.13.c:bash",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-ibm-terraform",
+          "source_key": "software:2.E.7.a:ibm-terraform",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-kubernetes",
+          "source_key": "software:2.E.10.a:kubernetes",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-linux",
+          "source_key": "software:2.E.13.c:linux",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-active-directory",
+          "source_key": "software:2.E.10.d:microsoft-active-directory",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "database-administrator",
+      "display_name": "Database Administrator",
+      "model_label": "Database Administrator",
+      "model_class_index": 6,
+      "source": {
+        "id": "859c7370-2177-4ee4-9642-b07e23247b12",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1242.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1242.00",
+        "match_kind": "direct",
+        "match_notes": "Database Administrators occupational match.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-redshift",
+          "source_key": "software:2.E.6.f:amazon-redshift",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apache-airflow",
+          "source_key": "software:2.E.1.o:apache-airflow",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apache-spark",
+          "source_key": "software:2.E.6.m:apache-spark",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:database-sql",
+          "source_key": "domain:sql:data-scientist",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-python",
+          "source_key": "software:2.E.7.e:python",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "graphics-designer",
+      "display_name": "Graphics Designer",
+      "model_label": "Graphics Designer",
+      "model_class_index": 7,
+      "source": {
+        "id": "211ee685-7785-4179-8a7c-5b1cbb7fa05a",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "27-1024.00",
+        "source_uri": "https://www.onetonline.org/link/summary/27-1024.00",
+        "match_kind": "direct",
+        "match_notes": "Graphic Designers occupational match; display label is normalized to the existing ML role.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-adobe-after-effects",
+          "source_key": "software:2.E.4.c:adobe-after-effects",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-adobe-creative-cloud",
+          "source_key": "software:2.E.4.b:adobe-creative-cloud",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-adobe-illustrator",
+          "source_key": "software:2.E.4.b:adobe-illustrator",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-adobe-indesign",
+          "source_key": "software:2.E.4.k:adobe-indesign",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-adobe-photoshop",
+          "source_key": "software:2.E.4.b:adobe-photoshop",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-canva",
+          "source_key": "software:2.E.4.b:canva",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "hardware-engineer",
+      "display_name": "Hardware Engineer",
+      "model_label": "Hardware Engineer",
+      "model_class_index": 8,
+      "source": {
+        "id": "c86f0cbb-b522-4c66-8b32-e84eb8253577",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "17-2061.00",
+        "source_uri": "https://www.onetonline.org/link/summary/17-2061.00",
+        "match_kind": "proxy",
+        "match_notes": "Computer Hardware Engineers profile; close occupational proxy.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-c",
+          "source_key": "software:2.E.7.b:c",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-c-plus-plus",
+          "source_key": "software:2.E.7.e:c-plus-plus",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-linux",
+          "source_key": "software:2.E.13.c:linux",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-perl",
+          "source_key": "software:2.E.7.e:perl",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-python",
+          "source_key": "software:2.E.7.e:python",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-the-mathworks-matlab",
+          "source_key": "software:2.E.9.d:the-mathworks-matlab",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "helpdesk-engineer",
+      "display_name": "Helpdesk Engineer",
+      "model_label": "Helpdesk Engineer",
+      "model_class_index": 9,
+      "source": {
+        "id": "3a89e7c1-d19b-466b-972d-476872ecdb6f",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1232.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1232.00",
+        "match_kind": "proxy",
+        "match_notes": "Computer User Support Specialists profile; curated end-user and helpdesk support proxy.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apple-ios",
+          "source_key": "software:2.E.13.c:apple-ios",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-apple-macos",
+          "source_key": "software:2.E.13.c:apple-macos",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-linux",
+          "source_key": "software:2.E.13.c:linux",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-active-directory",
+          "source_key": "software:2.E.10.d:microsoft-active-directory",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-azure",
+          "source_key": "software:2.E.7.b:microsoft-azure",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "information-security-specialist",
+      "display_name": "Information Security Specialist",
+      "model_label": "Information Security Specialist",
+      "model_class_index": 10,
+      "source": {
+        "id": "2524e907-af24-4bd8-a9c4-314e3125a22a",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1212.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1212.00",
+        "match_kind": "proxy",
+        "match_notes": "Information Security Analysts profile; close match, with a monitoring and risk-analysis emphasis.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-linux",
+          "source_key": "software:2.E.13.c:linux",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-azure",
+          "source_key": "software:2.E.7.b:microsoft-azure",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-powerpoint",
+          "source_key": "software:2.E.4.f:microsoft-powerpoint",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "networking-engineer",
+      "display_name": "Networking Engineer",
+      "model_label": "Networking Engineer",
+      "model_class_index": 11,
+      "source": {
+        "id": "057a9405-6197-4121-8d2b-69cac0c89684",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1241.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1241.00",
+        "match_kind": "proxy",
+        "match_notes": "Computer Network Architects profile; curated design and engineering proxy.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-ansible",
+          "source_key": "software:2.E.1.i:ansible",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-border-gateway-protocol-bgp",
+          "source_key": "software:2.E.12.g:border-gateway-protocol-bgp",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-ibm-terraform",
+          "source_key": "software:2.E.7.a:ibm-terraform",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-linux",
+          "source_key": "software:2.E.13.c:linux",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-azure",
+          "source_key": "software:2.E.7.b:microsoft-azure",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "project-manager",
+      "display_name": "Project Manager",
+      "model_label": "Project Manager",
+      "model_class_index": 12,
+      "source": {
+        "id": "12b4e50e-06d5-4900-ac3c-611602c7047f",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "13-1082.00",
+        "source_uri": "https://www.onetonline.org/link/summary/13-1082.00",
+        "match_kind": "proxy",
+        "match_notes": "Project Management Specialists occupational match.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-atlassian-jira",
+          "source_key": "software:2.E.5.a:atlassian-jira",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-outlook",
+          "source_key": "software:2.E.16.a:microsoft-outlook",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-powerpoint",
+          "source_key": "software:2.E.4.f:microsoft-powerpoint",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-project",
+          "source_key": "software:2.E.1.e:microsoft-project",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    },
+    {
+      "id": "software-developer",
+      "display_name": "Software Developer",
+      "model_label": "Software Developer",
+      "model_class_index": 13,
+      "source": {
+        "id": "cc28e9ff-5f2a-4cb8-ab99-92d1202b8c04",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1252.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1252.00",
+        "match_kind": "direct",
+        "match_notes": "Software Developers occupational match.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 3.5,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.5,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.38,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.38,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-apache-kafka",
+          "source_key": "software:2.E.7.b:apache-kafka",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-git",
+          "source_key": "software:2.E.5.c:git",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-python",
+          "source_key": "software:2.E.7.e:python",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:rest-api-development",
+          "source_key": "domain:rest-api:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:database-sql",
+          "source_key": "domain:sql:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "software-tester",
+      "display_name": "Software Tester",
+      "model_label": "Software Tester",
+      "model_class_index": 14,
+      "source": {
+        "id": "9eaf35cf-cc3b-4986-9083-31f40cebc6c4",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "15-1253.00",
+        "source_uri": "https://www.onetonline.org/link/summary/15-1253.00",
+        "match_kind": "direct",
+        "match_notes": "Software Quality Assurance Analysts and Testers functional match.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.0,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.0,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+          "source_key": "essential:2.A.2.d",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-amazon-web-services-aws",
+          "source_key": "software:2.E.6.f:amazon-web-services-aws",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-atlassian-jira",
+          "source_key": "software:2.E.1.e:atlassian-jira",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-git",
+          "source_key": "software:2.E.5.c:git",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-github",
+          "source_key": "software:2.E.10.a:github",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:rest-api-development",
+          "source_key": "domain:rest-api:software-developer",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:api-testing",
+          "source_key": "domain:api-testing:software-tester",
+          "raw_weight": 1.0,
+          "weight_method": "curated_role_domain_skill_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": false,
+          "in_demand": false
+        }
+      ]
+    },
+    {
+      "id": "technical-writer",
+      "display_name": "Technical Writer",
+      "model_label": "Technical Writer",
+      "model_class_index": 15,
+      "source": {
+        "id": "5c47f64e-0df2-4e7b-aaae-fbb0a2cf681a",
+        "source_name": "O*NET Database",
+        "source_release": "31.0",
+        "source_code": "27-3042.00",
+        "source_uri": "https://www.onetonline.org/link/summary/27-3042.00",
+        "match_kind": "direct",
+        "match_notes": "Technical Writers occupational match.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+        "modifications": "The application role label is mapped to this O*NET occupation; curated proxies are explicitly identified and described."
+      },
+      "requirements": [
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+          "source_key": "essential:2.A.1.c",
+          "raw_weight": 4.88,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.88,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+          "source_key": "essential:2.A.1.a",
+          "raw_weight": 4.12,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 4.12,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+          "source_key": "essential:2.A.1.b",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+          "source_key": "essential:2.A.1.d",
+          "raw_weight": 3.75,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.75,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+          "source_key": "essential:2.A.2.a",
+          "raw_weight": 3.62,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.62,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+          "source_key": "essential:2.A.2.b",
+          "raw_weight": 3.25,
+          "weight_method": "onet_importance_im_v1",
+          "source_measure": "Importance (IM)",
+          "source_value": 3.25,
+          "hot_technology": false,
+          "in_demand": false
+        },
+        {
+          "skill_key": "technical:software-atlassian-confluence",
+          "source_key": "software:2.E.1.e:atlassian-confluence",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-atlassian-jira",
+          "source_key": "software:2.E.5.a:atlassian-jira",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-extensible-markup-language-xml",
+          "source_key": "software:2.E.7.c:extensible-markup-language-xml",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-excel",
+          "source_key": "software:2.E.4.i:microsoft-excel",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-office",
+          "source_key": "software:2.E.1.k:microsoft-office",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        },
+        {
+          "skill_key": "technical:software-microsoft-outlook",
+          "source_key": "software:2.E.16.a:microsoft-outlook",
+          "raw_weight": 1.0,
+          "weight_method": "curated_equal_technology_example_v1",
+          "source_measure": null,
+          "source_value": null,
+          "hot_technology": true,
+          "in_demand": true
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "676d0cb8-87c2-4c79-8cd0-9b8024c66e98",
+      "key": "professional:onet-2-dot-a-dot-1-dot-e",
+      "canonical_name": "Mathematics",
+      "description": "O*NET Essential Skill: Mathematics.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "6bef7dd7-1ad9-480d-9e6c-1c341b04d124",
+      "key": "professional:onet-2-dot-a-dot-2-dot-a",
+      "canonical_name": "Critical Thinking",
+      "description": "O*NET Essential Skill: Critical Thinking.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "acbe6204-fe3f-46e6-9527-347857e1c7bc",
+      "key": "professional:onet-2-dot-a-dot-1-dot-a",
+      "canonical_name": "Reading Comprehension",
+      "description": "O*NET Essential Skill: Reading Comprehension.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "93504878-3969-4f13-8697-336706954b7e",
+      "key": "professional:onet-2-dot-a-dot-2-dot-b",
+      "canonical_name": "Active Learning",
+      "description": "O*NET Essential Skill: Active Learning.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "a6a6c06b-e46e-4876-bf1c-a1360278a84d",
+      "key": "professional:onet-2-dot-a-dot-1-dot-d",
+      "canonical_name": "Speaking",
+      "description": "O*NET Essential Skill: Speaking.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "24e55d13-0fb3-4f18-b897-31a61c31b39c",
+      "key": "professional:onet-2-dot-a-dot-1-dot-b",
+      "canonical_name": "Active Listening",
+      "description": "O*NET Essential Skill: Active Listening.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "dd7760f0-367d-4ec3-9e04-b725e831ffbc",
+      "key": "technical:software-amazon-web-services-aws",
+      "canonical_name": "Amazon Web Services AWS",
+      "description": "O*NET hot or in-demand workplace software example: Amazon Web Services AWS.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "1cf35cd9-2744-4779-9ec9-20acd9db93db",
+      "key": "technical:software-apache-hadoop",
+      "canonical_name": "Apache Hadoop",
+      "description": "O*NET hot or in-demand workplace software example: Apache Hadoop.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "b785d989-c0c1-488b-a997-3e9227fa5183",
+      "key": "technical:software-apache-spark",
+      "canonical_name": "Apache Spark",
+      "description": "O*NET hot or in-demand workplace software example: Apache Spark.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "b2ba24f7-4e43-4e83-aa57-aa43d219fad4",
+      "key": "technical:software-c-plus-plus",
+      "canonical_name": "C++",
+      "description": "O*NET hot or in-demand workplace software example: C++.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "f0db125e-5fa4-4ae3-b233-d7facdb0fe3b",
+      "key": "technical:software-git",
+      "canonical_name": "Git",
+      "description": "O*NET hot or in-demand workplace software example: Git.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "42bd5ca5-cf73-42ae-9c25-b3c327770853",
+      "key": "technical:software-microsoft-azure",
+      "canonical_name": "Microsoft Azure",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Azure.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "66f6110a-3012-41f1-8d27-772d36ca5c0d",
+      "key": "professional:onet-2-dot-a-dot-1-dot-c",
+      "canonical_name": "Writing",
+      "description": "O*NET Essential Skill: Writing.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "9493931c-aa29-4df2-ad93-3cc8577aba08",
+      "key": "technical:software-apache-kafka",
+      "canonical_name": "Apache Kafka",
+      "description": "O*NET hot or in-demand workplace software example: Apache Kafka.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "de735101-95f3-44f4-877c-2a210fff88c0",
+      "key": "technical:software-atlassian-jira",
+      "canonical_name": "Atlassian JIRA",
+      "description": "O*NET hot or in-demand workplace software example: Atlassian JIRA.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "70756fb3-10cb-4bb3-8d91-2c9b011bc657",
+      "key": "technical:software-c",
+      "canonical_name": "C",
+      "description": "O*NET hot or in-demand workplace software example: C.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "36cfc873-10b2-47b6-b351-498282854bb4",
+      "key": "technical:software-c-sharp",
+      "canonical_name": "C#",
+      "description": "O*NET hot or in-demand workplace software example: C#.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "f411a83a-ff60-4984-92cf-2dace4e070e6",
+      "key": "professional:onet-2-dot-a-dot-2-dot-d",
+      "canonical_name": "Monitoring",
+      "description": "O*NET Essential Skill: Monitoring.",
+      "family": "professional-competency",
+      "kind": "professional"
+    },
+    {
+      "id": "71092ba6-0213-4e19-bdc8-8e85b0e5f1c8",
+      "key": "technical:software-microsoft-excel",
+      "canonical_name": "Microsoft Excel",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Excel.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "406a952d-6c25-48e6-873a-76f727c0271e",
+      "key": "technical:software-microsoft-office",
+      "canonical_name": "Microsoft Office",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Office.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "56ca96a5-a563-4456-a972-f950e9a2ac6a",
+      "key": "technical:software-microsoft-power-bi",
+      "canonical_name": "Microsoft Power BI",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Power BI.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "4278c9f8-e6c1-4b01-ab09-7f5a232c3a1a",
+      "key": "technical:software-microsoft-powerpoint",
+      "canonical_name": "Microsoft PowerPoint",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft PowerPoint.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "63be27fe-5eec-401f-b78f-7ab06a4a442c",
+      "key": "technical:software-microsoft-sharepoint",
+      "canonical_name": "Microsoft SharePoint",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft SharePoint.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "c171ca4a-da91-475e-99d0-a267f55544dc",
+      "key": "technical:software-microsoft-outlook",
+      "canonical_name": "Microsoft Outlook",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Outlook.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "c4f30135-d1c3-4766-8b50-19c9e6c88b58",
+      "key": "technical:software-adobe-acrobat",
+      "canonical_name": "Adobe Acrobat",
+      "description": "O*NET hot or in-demand workplace software example: Adobe Acrobat.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "c5f63e4a-0858-4239-8539-6f2f2bb0df48",
+      "key": "technical:software-adobe-creative-cloud",
+      "canonical_name": "Adobe Creative Cloud",
+      "description": "O*NET hot or in-demand workplace software example: Adobe Creative Cloud.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "ece1301d-47ef-4ff9-a452-f43aedf42313",
+      "key": "technical:software-adobe-illustrator",
+      "canonical_name": "Adobe Illustrator",
+      "description": "O*NET hot or in-demand workplace software example: Adobe Illustrator.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "116ebbc6-8dbc-46dd-bf7a-af92bda075ed",
+      "key": "technical:software-bash",
+      "canonical_name": "Bash",
+      "description": "O*NET hot or in-demand workplace software example: Bash.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "e7df3884-acfb-449e-81fe-93af2f9b248e",
+      "key": "technical:software-ibm-terraform",
+      "canonical_name": "IBM Terraform",
+      "description": "O*NET hot or in-demand workplace software example: IBM Terraform.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "95216fb3-23c3-4458-8f55-93833d2f08e5",
+      "key": "technical:software-kubernetes",
+      "canonical_name": "Kubernetes",
+      "description": "O*NET hot or in-demand workplace software example: Kubernetes.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "5f3ca08a-5cfa-472e-b941-704d3cbd572c",
+      "key": "technical:software-linux",
+      "canonical_name": "Linux",
+      "description": "O*NET hot or in-demand workplace software example: Linux.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "a6dbb341-d904-42df-8853-f86bf1a19808",
+      "key": "technical:software-microsoft-active-directory",
+      "canonical_name": "Microsoft Active Directory",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Active Directory.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "bc9ef717-3702-4225-b172-f3f9d6648981",
+      "key": "technical:software-amazon-redshift",
+      "canonical_name": "Amazon Redshift",
+      "description": "O*NET hot or in-demand workplace software example: Amazon Redshift.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "f161f915-64db-4cfa-b032-d8205c64e22a",
+      "key": "technical:software-apache-airflow",
+      "canonical_name": "Apache Airflow",
+      "description": "O*NET hot or in-demand workplace software example: Apache Airflow.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "f9dd5c71-6471-4d8a-a454-d288037213bd",
+      "key": "technical:software-adobe-after-effects",
+      "canonical_name": "Adobe After Effects",
+      "description": "O*NET hot or in-demand workplace software example: Adobe After Effects.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "a77171f3-9e26-4f85-9821-6f8cddf4faa0",
+      "key": "technical:software-adobe-indesign",
+      "canonical_name": "Adobe InDesign",
+      "description": "O*NET hot or in-demand workplace software example: Adobe InDesign.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "a7d21839-4cd7-4a24-8249-77877aaab8ef",
+      "key": "technical:software-adobe-photoshop",
+      "canonical_name": "Adobe Photoshop",
+      "description": "O*NET hot or in-demand workplace software example: Adobe Photoshop.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "f869e5a8-9c33-417e-ad2f-08fa06c238ef",
+      "key": "technical:software-canva",
+      "canonical_name": "Canva",
+      "description": "O*NET hot or in-demand workplace software example: Canva.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "dcfb5c56-a24e-4753-81a7-306d81f50917",
+      "key": "technical:software-perl",
+      "canonical_name": "Perl",
+      "description": "O*NET hot or in-demand workplace software example: Perl.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "81948079-1123-4df0-9449-75ab7c5f4312",
+      "key": "technical:software-python",
+      "canonical_name": "Python",
+      "description": "O*NET hot or in-demand workplace software example: Python.",
+      "family": "software-tool",
+      "kind": "technical",
+      "aliases": [
+        {
+          "value": "Python 3",
+          "locale": "en",
+          "source_key": "software:2.E.7.e:python",
+          "normalization_notes": "Curated alias of the O*NET 31.0 software example; normalized to case-folded Unicode tokens; pending human review."
+        },
+        {
+          "value": "Python programming",
+          "locale": "en",
+          "source_key": "software:2.E.7.e:python",
+          "normalization_notes": "Curated alias of the O*NET 31.0 software example; normalized to case-folded Unicode tokens; pending human review."
+        }
+      ]
+    },
+    {
+      "id": "93de2f6c-c4f7-4424-8ee4-6bb4df8431bf",
+      "key": "technical:software-the-mathworks-matlab",
+      "canonical_name": "The MathWorks MATLAB",
+      "description": "O*NET hot or in-demand workplace software example: The MathWorks MATLAB.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "e5a3a851-f464-4e71-8559-4d6453faee97",
+      "key": "technical:software-apple-ios",
+      "canonical_name": "Apple iOS",
+      "description": "O*NET hot or in-demand workplace software example: Apple iOS.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "20f89dad-5be4-4f67-95f1-0cb437f0104a",
+      "key": "technical:software-apple-macos",
+      "canonical_name": "Apple macOS",
+      "description": "O*NET hot or in-demand workplace software example: Apple macOS.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "7c187744-cd5a-4578-b475-c332df75a8ce",
+      "key": "technical:software-ansible",
+      "canonical_name": "Ansible",
+      "description": "O*NET hot or in-demand workplace software example: Ansible.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "ba47e4ce-9757-447c-8ca7-0ee03673688a",
+      "key": "technical:software-border-gateway-protocol-bgp",
+      "canonical_name": "Border Gateway Protocol BGP",
+      "description": "O*NET hot or in-demand workplace software example: Border Gateway Protocol BGP.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "d5ad23ee-f89e-4106-81bd-cd49b8854b48",
+      "key": "technical:software-microsoft-project",
+      "canonical_name": "Microsoft Project",
+      "description": "O*NET hot or in-demand workplace software example: Microsoft Project.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "544dd23c-83be-41a5-84f7-27e8aa5d252a",
+      "key": "technical:software-github",
+      "canonical_name": "GitHub",
+      "description": "O*NET hot or in-demand workplace software example: GitHub.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "cca8bf89-da35-410c-b2cd-d9289381086a",
+      "key": "technical:software-atlassian-confluence",
+      "canonical_name": "Atlassian Confluence",
+      "description": "O*NET hot or in-demand workplace software example: Atlassian Confluence.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "afef70d7-7d4d-472e-9b94-9441fa4ebf84",
+      "key": "technical:software-extensible-markup-language-xml",
+      "canonical_name": "Extensible markup language XML",
+      "description": "O*NET hot or in-demand workplace software example: Extensible markup language XML.",
+      "family": "software-tool",
+      "kind": "technical"
+    },
+    {
+      "id": "4c0a8dd0-4f10-5ac4-9398-b99136b8f90e",
+      "key": "technical:machine-learning",
+      "canonical_name": "Machine Learning",
+      "description": "Developing and evaluating machine-learning methods for data-driven software and analysis.",
+      "family": "machine-learning",
+      "kind": "technical",
+      "aliases": [
+        {
+          "value": "machine-learning",
+          "locale": "en",
+          "source_key": "domain:machine-learning:data-scientist",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        }
+      ]
+    },
+    {
+      "id": "8db749e5-9ee5-5598-8fab-d8e4683c6a4b",
+      "key": "technical:database-sql",
+      "canonical_name": "SQL",
+      "description": "Writing and reasoning about structured queries for relational data.",
+      "family": "database",
+      "kind": "technical",
+      "aliases": [
+        {
+          "value": "structured query language",
+          "locale": "en",
+          "source_key": "domain:sql:database-administrator",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        },
+        {
+          "value": "Structured Query Language SQL",
+          "locale": "en",
+          "source_key": "domain:sql:database-administrator",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        }
+      ]
+    },
+    {
+      "id": "666120ea-f071-5aa8-942f-30244d2ee273",
+      "key": "technical:rest-api-development",
+      "canonical_name": "REST API Development",
+      "description": "Designing, implementing, and documenting REST-style interfaces between software systems.",
+      "family": "api-development",
+      "kind": "technical",
+      "aliases": [
+        {
+          "value": "REST API",
+          "locale": "en",
+          "source_key": "domain:rest-api:software-developer",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        },
+        {
+          "value": "RESTful API",
+          "locale": "en",
+          "source_key": "domain:rest-api:software-developer",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        },
+        {
+          "value": "RESTful APIs",
+          "locale": "en",
+          "source_key": "domain:rest-api:software-developer",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        }
+      ]
+    },
+    {
+      "id": "a1f36c0c-a3aa-521b-9cc3-871d5912cbed",
+      "key": "technical:api-testing",
+      "canonical_name": "API Testing",
+      "description": "Testing software interfaces for expected behavior, errors, and compatibility.",
+      "family": "software-testing",
+      "kind": "technical",
+      "aliases": [
+        {
+          "value": "API tests",
+          "locale": "en",
+          "source_key": "domain:api-testing:software-tester",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        },
+        {
+          "value": "API test automation",
+          "locale": "en",
+          "source_key": "domain:api-testing:software-tester",
+          "normalization_notes": "Curated alias; normalized to case-folded Unicode tokens; pending human review."
+        }
+      ]
+    }
+  ],
+  "skill_sources": [
+    {
+      "id": "2902e869-a7d3-45ac-ab71-591f9f989e2a",
+      "source_key": "essential:2.A.1.e",
+      "skill_key": "professional:onet-2-dot-a-dot-1-dot-e",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.1.e",
+      "source_label": "Mathematics",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "77a479c4-a798-4550-9f9c-dd56a3b28299",
+      "source_key": "essential:2.A.2.a",
+      "skill_key": "professional:onet-2-dot-a-dot-2-dot-a",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.2.a",
+      "source_label": "Critical Thinking",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "74d832a9-55ba-4303-812e-1bac7a3a79df",
+      "source_key": "essential:2.A.1.a",
+      "skill_key": "professional:onet-2-dot-a-dot-1-dot-a",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.1.a",
+      "source_label": "Reading Comprehension",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "d5636f48-106b-40d1-82e4-fe487eca4e1a",
+      "source_key": "essential:2.A.2.b",
+      "skill_key": "professional:onet-2-dot-a-dot-2-dot-b",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.2.b",
+      "source_label": "Active Learning",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "7044e09b-fb44-4be4-88cb-280739240319",
+      "source_key": "essential:2.A.1.d",
+      "skill_key": "professional:onet-2-dot-a-dot-1-dot-d",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.1.d",
+      "source_label": "Speaking",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "7d63c1af-d45f-49bb-80eb-59e26b54d5e3",
+      "source_key": "essential:2.A.1.b",
+      "skill_key": "professional:onet-2-dot-a-dot-1-dot-b",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.1.b",
+      "source_label": "Active Listening",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "6e63f725-9f2d-4fe4-bd19-0176efb9f20a",
+      "source_key": "software:2.E.6.f:amazon-web-services-aws",
+      "skill_key": "technical:software-amazon-web-services-aws",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.6.f",
+      "source_label": "Amazon Web Services AWS software",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "705652a2-e2b9-44af-a734-c68b0a5b8d74",
+      "source_key": "software:2.E.6.d:apache-hadoop",
+      "skill_key": "technical:software-apache-hadoop",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.6.d",
+      "source_label": "Apache Hadoop",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "80fb51d6-a0f7-425c-9285-ca1cb2b59728",
+      "source_key": "software:2.E.6.m:apache-spark",
+      "skill_key": "technical:software-apache-spark",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.6.m",
+      "source_label": "Apache Spark",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "16589820-4aea-4d79-8811-67f408171274",
+      "source_key": "software:2.E.7.e:c-plus-plus",
+      "skill_key": "technical:software-c-plus-plus",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.e",
+      "source_label": "C++",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "300dc055-e177-4858-bb42-b3b88137f9f3",
+      "source_key": "software:2.E.5.c:git",
+      "skill_key": "technical:software-git",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.5.c",
+      "source_label": "Git",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "32ada340-2cf5-4c55-9567-7d259f8074ec",
+      "source_key": "software:2.E.7.b:microsoft-azure",
+      "skill_key": "technical:software-microsoft-azure",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.b",
+      "source_label": "Microsoft Azure software",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "adb3fffa-98da-4ca1-9389-a58b7845b6a5",
+      "source_key": "essential:2.A.1.c",
+      "skill_key": "professional:onet-2-dot-a-dot-1-dot-c",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.1.c",
+      "source_label": "Writing",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "f1583204-d786-43df-9adf-e7d77b28ea5f",
+      "source_key": "software:2.E.7.b:apache-kafka",
+      "skill_key": "technical:software-apache-kafka",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.b",
+      "source_label": "Apache Kafka",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "61fb6139-dabc-48da-856a-0d0be8e45060",
+      "source_key": "software:2.E.5.a:atlassian-jira",
+      "skill_key": "technical:software-atlassian-jira",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.5.a",
+      "source_label": "Atlassian JIRA",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "957c78ba-8c15-47ec-8ed9-3118967e9dcd",
+      "source_key": "software:2.E.7.b:c",
+      "skill_key": "technical:software-c",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.b",
+      "source_label": "C",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "acc43375-49b1-4b55-b2a8-a78b1ee8b997",
+      "source_key": "software:2.E.7.e:c-sharp",
+      "skill_key": "technical:software-c-sharp",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.e",
+      "source_label": "C#",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "32ede660-cbe7-42a4-925b-3b4a535d3a92",
+      "source_key": "essential:2.A.2.d",
+      "skill_key": "professional:onet-2-dot-a-dot-2-dot-d",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.A.2.d",
+      "source_label": "Monitoring",
+      "relation_type": "essential_skill",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source label and element code are retained; canonicalized as a stable internal skill concept."
+    },
+    {
+      "id": "67b65a85-c4b5-4913-b43e-e6126f664cf0",
+      "source_key": "software:2.E.4.i:microsoft-excel",
+      "skill_key": "technical:software-microsoft-excel",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.i",
+      "source_label": "Microsoft Excel",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "bd300f91-8636-4dbc-be4c-42e76e04d96b",
+      "source_key": "software:2.E.1.k:microsoft-office",
+      "skill_key": "technical:software-microsoft-office",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.k",
+      "source_label": "Microsoft Office software",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "897eec77-2685-4232-bde4-2ec0bb18aabd",
+      "source_key": "software:2.E.6.m:microsoft-power-bi",
+      "skill_key": "technical:software-microsoft-power-bi",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.6.m",
+      "source_label": "Microsoft Power BI",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "7c5f16ad-2443-4ddd-b4fc-ebf0b8fa8298",
+      "source_key": "software:2.E.4.f:microsoft-powerpoint",
+      "skill_key": "technical:software-microsoft-powerpoint",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.f",
+      "source_label": "Microsoft PowerPoint",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "3acf897e-a995-4acd-a639-8abe71f1e970",
+      "source_key": "software:2.E.5.b:microsoft-sharepoint",
+      "skill_key": "technical:software-microsoft-sharepoint",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.5.b",
+      "source_label": "Microsoft SharePoint",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "ebe08efa-5126-4b8e-aab2-db1e7d2fc2f8",
+      "source_key": "software:2.E.16.a:microsoft-outlook",
+      "skill_key": "technical:software-microsoft-outlook",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.16.a",
+      "source_label": "Microsoft Outlook",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "c34c9493-34cb-46ba-b8d2-db549beb1802",
+      "source_key": "software:2.E.5.b:adobe-acrobat",
+      "skill_key": "technical:software-adobe-acrobat",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.5.b",
+      "source_label": "Adobe Acrobat",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "6cd4344d-6c68-4b0a-ae50-f83b1da18ead",
+      "source_key": "software:2.E.4.b:adobe-creative-cloud",
+      "skill_key": "technical:software-adobe-creative-cloud",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.b",
+      "source_label": "Adobe Creative Cloud software",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "059cfd84-cc2c-48b6-ac45-5e742f38507b",
+      "source_key": "software:2.E.4.b:adobe-illustrator",
+      "skill_key": "technical:software-adobe-illustrator",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.b",
+      "source_label": "Adobe Illustrator",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "c5051215-708d-47d8-a611-43353543f5fa",
+      "source_key": "software:2.E.13.c:bash",
+      "skill_key": "technical:software-bash",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.13.c",
+      "source_label": "Bash",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "957d3e3a-68a6-4eac-bd96-03b215ed99b1",
+      "source_key": "software:2.E.7.a:ibm-terraform",
+      "skill_key": "technical:software-ibm-terraform",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.a",
+      "source_label": "IBM Terraform",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "e3f82f75-ab31-4ef9-8942-511da6a7fb69",
+      "source_key": "software:2.E.10.a:kubernetes",
+      "skill_key": "technical:software-kubernetes",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.10.a",
+      "source_label": "Kubernetes",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "c24e6c33-df83-4fa1-ac75-9c3338d538f2",
+      "source_key": "software:2.E.13.c:linux",
+      "skill_key": "technical:software-linux",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.13.c",
+      "source_label": "Linux",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "f9d0c9a5-2359-4d74-b479-ad4f69abd1a6",
+      "source_key": "software:2.E.10.d:microsoft-active-directory",
+      "skill_key": "technical:software-microsoft-active-directory",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.10.d",
+      "source_label": "Microsoft Active Directory",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "de257377-6784-4f43-8a3e-64be114abb3b",
+      "source_key": "software:2.E.6.f:amazon-redshift",
+      "skill_key": "technical:software-amazon-redshift",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.6.f",
+      "source_label": "Amazon Redshift",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "9d03ccbe-80f2-4dba-b041-63a74401adf1",
+      "source_key": "software:2.E.1.o:apache-airflow",
+      "skill_key": "technical:software-apache-airflow",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.o",
+      "source_label": "Apache Airflow",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "eeedfde0-3f6f-48cb-8a44-4c38923a41cd",
+      "source_key": "software:2.E.4.c:adobe-after-effects",
+      "skill_key": "technical:software-adobe-after-effects",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.c",
+      "source_label": "Adobe After Effects",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "5a41f8e2-4534-443a-853c-4b995f9c6fd9",
+      "source_key": "software:2.E.4.k:adobe-indesign",
+      "skill_key": "technical:software-adobe-indesign",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.k",
+      "source_label": "Adobe InDesign",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "5783758a-8da0-420a-8558-f841823b38e8",
+      "source_key": "software:2.E.4.b:adobe-photoshop",
+      "skill_key": "technical:software-adobe-photoshop",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.b",
+      "source_label": "Adobe Photoshop",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "b86c66b2-222f-44a4-9ebe-6327616798e7",
+      "source_key": "software:2.E.4.b:canva",
+      "skill_key": "technical:software-canva",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.4.b",
+      "source_label": "Canva",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "209f0b58-a55d-4ab4-92fe-96c21d824d94",
+      "source_key": "software:2.E.7.e:perl",
+      "skill_key": "technical:software-perl",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.e",
+      "source_label": "Perl",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "5dc063b4-e9b0-46e4-ac17-5490505af43c",
+      "source_key": "software:2.E.7.e:python",
+      "skill_key": "technical:software-python",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.e",
+      "source_label": "Python",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "bdd8d6c3-1755-4df0-bd8a-06fa3c45f158",
+      "source_key": "software:2.E.9.d:the-mathworks-matlab",
+      "skill_key": "technical:software-the-mathworks-matlab",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.9.d",
+      "source_label": "The MathWorks MATLAB",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "8a62a64b-9b12-4fab-88f2-320208bfe43f",
+      "source_key": "software:2.E.13.c:apple-ios",
+      "skill_key": "technical:software-apple-ios",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.13.c",
+      "source_label": "Apple iOS",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "4e8c96df-e037-4bfe-a4b8-9cd9e87da37e",
+      "source_key": "software:2.E.13.c:apple-macos",
+      "skill_key": "technical:software-apple-macos",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.13.c",
+      "source_label": "Apple macOS",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "6c812f12-5ada-4fa3-8f25-9669a9912603",
+      "source_key": "software:2.E.1.i:ansible",
+      "skill_key": "technical:software-ansible",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.i",
+      "source_label": "Ansible software",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "d0ed9508-d2f2-4b04-800b-22ac3d889abd",
+      "source_key": "software:2.E.12.g:border-gateway-protocol-bgp",
+      "skill_key": "technical:software-border-gateway-protocol-bgp",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.12.g",
+      "source_label": "Border Gateway Protocol BGP",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "ccdf85d8-dcf2-47cb-a097-bbaf8f3df5fe",
+      "source_key": "software:2.E.1.e:microsoft-project",
+      "skill_key": "technical:software-microsoft-project",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.e",
+      "source_label": "Microsoft Project",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "c558c04d-477f-4fac-aa43-6179b6976026",
+      "source_key": "software:2.E.1.e:atlassian-jira",
+      "skill_key": "technical:software-atlassian-jira",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.e",
+      "source_label": "Atlassian JIRA",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "17c72537-d9cd-4b80-8917-97e02715a7e2",
+      "source_key": "software:2.E.10.a:github",
+      "skill_key": "technical:software-github",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.10.a",
+      "source_label": "GitHub",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "2f9d0ac8-f1ea-4e32-8e1a-4d0fe8a9e056",
+      "source_key": "software:2.E.1.e:atlassian-confluence",
+      "skill_key": "technical:software-atlassian-confluence",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.1.e",
+      "source_label": "Atlassian Confluence",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "331fed16-779f-492d-a352-acffb1a163b0",
+      "source_key": "software:2.E.7.c:extensible-markup-language-xml",
+      "skill_key": "technical:software-extensible-markup-language-xml",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "2.E.7.c",
+      "source_label": "Extensible markup language XML",
+      "relation_type": "hot_or_in_demand_software_example",
+      "source_uri": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "The source workplace example is retained; a trailing source label \"software\" was omitted from the display name where present."
+    },
+    {
+      "id": "d4a3d500-7271-5011-9c8c-7100a5518fb1",
+      "source_key": "domain:machine-learning:data-scientist",
+      "skill_key": "technical:machine-learning",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-2051.00",
+      "source_label": "Machine learning",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-2051.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated from the Data Scientists occupation profile, which identifies machine learning in data-science work; this is not an O*NET-rated standalone skill. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "aa045231-3eb4-50d3-87c8-f1b744f9d99a",
+      "source_key": "domain:sql:database-administrator",
+      "skill_key": "technical:database-sql",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-1242.00",
+      "source_label": "Structured query language SQL",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-1242.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated from the Database Administrators occupation profile and its database-query context; no job-posting demand values are included. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "5b68ea82-b4b1-5846-92d0-0fb50ecdbe39",
+      "source_key": "domain:sql:data-scientist",
+      "skill_key": "technical:database-sql",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-2051.00",
+      "source_label": "Structured query language SQL",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-2051.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated from the Data Scientists occupation profile and data-query context; no job-posting demand values are included. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "e2605fdc-09ce-5101-a3d7-a45aad987224",
+      "source_key": "domain:sql:software-developer",
+      "skill_key": "technical:database-sql",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-1252.00",
+      "source_label": "Structured query language SQL",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-1252.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated from the Software Developers occupation profile and application/database context; no job-posting demand values are included. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "0d7d4eba-5680-56f9-befa-b6cfe9506471",
+      "source_key": "domain:sql:systems-analyst",
+      "skill_key": "technical:database-sql",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-1211.00",
+      "source_label": "Structured query language SQL",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-1211.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated from the Computer Systems Analysts occupation profile and information-system context; no job-posting demand values are included. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "06a8b9c2-2db8-58db-9f2c-e40d40bb4b24",
+      "source_key": "domain:rest-api:software-developer",
+      "skill_key": "technical:rest-api-development",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-1252.00",
+      "source_label": "REST API development",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-1252.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated specialization informed by the Software Developers occupation profile; the REST-specific label is internal curation, not an O*NET rating or imported Lightcast job-posting datum. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    },
+    {
+      "id": "2bb212e5-669c-5cf9-8c10-06cb1ccd9554",
+      "source_key": "domain:api-testing:software-tester",
+      "skill_key": "technical:api-testing",
+      "source_name": "O*NET Database",
+      "source_release": "31.0",
+      "source_code": "15-1253.00",
+      "source_label": "API testing",
+      "relation_type": "curated_role_domain_skill",
+      "source_uri": "https://www.onetonline.org/link/details/15-1253.00",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Source: O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), licensed under CC BY 4.0. Modified and curated by Career Platform; USDOL/ETA did not approve, endorse, or test these modifications.",
+      "modifications": "Curated specialization informed by the Software Quality Assurance Analysts and Testers occupation profile; the API-specific label is internal curation, not an O*NET rating. No Lightcast job-posting counts, percentages, or labels were copied; pending human review before publication."
+    }
+  ]
+}

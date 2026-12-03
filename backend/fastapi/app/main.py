@@ -1,8 +1,10 @@
 import os
 import pathlib
+import logging
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
+from sqlalchemy import inspect
 
 if not os.environ.get("PYTEST_CURRENT_TEST"):
     load_dotenv()  # Load .env once at process start outside pytest
@@ -20,17 +22,20 @@ from app.middleware.body_limit import RequestBodyLimitMiddleware
 from app.routes.auth import auth_router
 from app.routes.predict import router
 from app.routes.resume import resume_router
+from app.routes.skill_gap import skill_gap_router
 from app.routes.workspaces import workspaces_router
 from app.services.feature_mapper import FeatureMapper
 from app.services.model_registry import ModelRegistry
 from app.services.predictor import PredictorService
 from app.services.rate_limiter import InMemoryRateLimiter
 from app.services.resume_parser import ResumeParser
+from app.services.skill_catalog_seed import seed_skill_catalogs
 
 # Resolve models directory relative to this file so the app works regardless
 # of the working directory (e.g. when tests run from the repo root).
 _HERE = pathlib.Path(__file__).resolve().parent
 _MODELS_DIR = str(_HERE.parent / "models")
+_LOGGER = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -39,6 +44,15 @@ async def lifespan(app: FastAPI):
     engine = create_db_engine()
     app.state.db_engine = engine
     app.state.db_session_factory = create_session_factory(engine)
+    if inspect(engine).has_table("skill_catalog_versions") and inspect(engine).has_table(
+        "skill_aliases"
+    ):
+        with app.state.db_session_factory() as db:
+            seed_skill_catalogs(db)
+    else:
+        _LOGGER.warning(
+            "Skill catalog was not seeded because its Alembic migration is not applied."
+        )
     app.state.auth_rate_limiter = InMemoryRateLimiter()
     app.state.login_email_rate_limiter = InMemoryRateLimiter()
     app.state.resume_rate_limiter = InMemoryRateLimiter(max_requests=20, window_seconds=60)
@@ -80,3 +94,4 @@ app.include_router(router)
 app.include_router(resume_router)
 app.include_router(auth_router)
 app.include_router(workspaces_router)
+app.include_router(skill_gap_router)

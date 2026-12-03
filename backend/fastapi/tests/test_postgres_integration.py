@@ -21,7 +21,13 @@ from sqlalchemy import inspect, text
 from app.config.constants import ALL_FEATURES
 from app.config.settings import reset_ephemeral_jwt_secret
 from app.db.engine import create_db_engine
-from app.db.models import ResumeVersion
+from app.db.models import (
+    ResumeSkillCandidate,
+    ResumeVersion,
+    RoleSkillRequirement,
+    WorkspaceSkillState,
+    WorkspaceTargetRole,
+)
 from app.db.session import create_session_factory, get_db
 from app.main import app
 from app.services.rate_limiter import InMemoryRateLimiter
@@ -113,6 +119,17 @@ def test_alembic_migrations_create_expected_postgresql_schema(pg_client):
         "predictions",
         "skill_profiles",
         "resume_versions",
+        "skill_catalog_versions",
+        "career_roles",
+        "skills",
+        "role_source_records",
+        "skill_source_records",
+        "role_skill_requirements",
+        "workspace_catalog_bindings",
+        "workspace_target_roles",
+        "workspace_skill_states",
+        "skill_aliases",
+        "resume_skill_candidates",
     }.issubset(tables)
 
 
@@ -225,3 +242,147 @@ def test_postgres_workspace_isolation_resume_persistence_and_deletion(pg_client,
     listed_after = client.get(f"/workspaces/{ws_id}/resume-versions", headers=a_headers)
     assert listed_after.status_code == 200
     assert listed_after.json() == []
+
+
+def test_postgres_skill_gap_persists_selection_and_weighted_progress(pg_client):
+    client, engine, session_factory = pg_client
+    assert engine.dialect.name == "postgresql"
+    login = _register_and_login(client, "skillgap-pg@example.com")
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    workspace = client.post(
+        "/workspaces",
+        json={"name": "PostgreSQL Skill Gap"},
+        headers=headers,
+    )
+    assert workspace.status_code == 201
+    workspace_id = workspace.json()["id"]
+
+    roles = client.get("/career-roles")
+    assert roles.status_code == 200
+    assert len(roles.json()["roles"]) == 16
+
+    selected = client.put(
+        f"/workspaces/{workspace_id}/career-roles",
+        json={"role_ids": ["api-specialist", "software-developer"]},
+        headers=headers,
+    )
+    assert selected.status_code == 200
+    assert {role["id"] for role in selected.json()["roles"]} == {
+        "api-specialist",
+        "software-developer",
+    }
+
+    requirements = client.get("/career-roles/api-specialist/skills").json()["skills"]
+    skill_id = requirements[0]["id"]
+    updated = client.put(
+        f"/workspaces/{workspace_id}/skills/{skill_id}",
+        json={"state": "existing"},
+        headers=headers,
+    )
+    assert updated.status_code == 200
+
+    gap = client.get(
+        f"/workspaces/{workspace_id}/skill-gaps",
+        params={"role_id": "api-specialist"},
+        headers=headers,
+    )
+    assert gap.status_code == 200
+    assert gap.json()["counts"] == {
+        "existing": 1,
+        "learning": 0,
+        "missing": 11,
+        "total": 12,
+    }
+    assert gap.json()["weighted_coverage_pct"] > 0
+    assert gap.json()["weights"]["total"] == 1
+
+    with session_factory() as db:
+        from app.db.models import SkillCatalogVersion
+
+        assert db.query(SkillCatalogVersion).count() == 2
+        latest = db.query(SkillCatalogVersion).filter_by(version="2026.2").one()
+        assert db.query(WorkspaceTargetRole).filter_by(workspace_id=workspace_id).count() == 2
+        assert db.query(WorkspaceSkillState).filter_by(workspace_id=workspace_id).count() == 1
+        assert (
+            db.query(RoleSkillRequirement)
+            .filter_by(catalog_version_id=latest.id, role_id="api-specialist")
+            .count()
+            == 12
+        )
+
+
+def test_postgres_resume_skill_confirmation_and_resume_deletion_provenance(pg_client, monkeypatch):
+    client, engine, session_factory = pg_client
+    assert engine.dialect.name == "postgresql"
+    login = _register_and_login(client, "pg-resume-skill@example.com")
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    workspace = client.post(
+        "/workspaces",
+        json={"name": "PostgreSQL Resume Matching"},
+        headers=headers,
+    )
+    assert workspace.status_code == 201
+    workspace_id = workspace.json()["id"]
+
+    ordered_scores = [7.0] * len(ALL_FEATURES)
+
+    def synthetic_resume_extract(**kwargs):
+        on_extracted_text = kwargs.get("on_extracted_text")
+        if on_extracted_text is not None:
+            on_extracted_text("Python engineer")
+        return object(), ordered_scores
+
+    monkeypatch.setattr(
+        "app.routes.workspaces.extract_and_score_resume",
+        synthetic_resume_extract,
+    )
+    upload = client.post(
+        f"/workspaces/{workspace_id}/resume-versions",
+        headers=headers,
+        files={"file": ("synthetic.pdf", b"%PDF-1.4 synthetic", "application/pdf")},
+        data={"consent": "true", "skill_matching_consent": "true"},
+    )
+    assert upload.status_code == 201, upload.text
+    resume_version_id = upload.json()["id"]
+
+    candidates = client.get(
+        f"/workspaces/{workspace_id}/resume-skill-candidates",
+        headers=headers,
+    )
+    assert candidates.status_code == 200
+    assert len(candidates.json()) == 1
+    candidate = candidates.json()[0]
+    assert candidate["stable_key"] == "technical:software-python"
+
+    confirmation = client.post(
+        f"/workspaces/{workspace_id}/resume-skill-candidates/{candidate['id']}/confirm",
+        json={"state": "existing"},
+        headers=headers,
+    )
+    assert confirmation.status_code == 200, confirmation.text
+    with session_factory() as db:
+        resume = db.get(ResumeVersion, resume_version_id)
+        assert resume.skill_suggestions_consented_at is not None
+        assert resume.skill_suggestions_catalog_version_id
+        confirmed_state = db.query(WorkspaceSkillState).filter_by(
+            workspace_id=workspace_id,
+            skill_id=candidate["skill_id"],
+        ).one()
+        assert confirmed_state.provenance_kind == "resume_confirmed"
+        assert confirmed_state.provenance_resume_version_id == resume_version_id
+        assert len(db.query(ResumeSkillCandidate).all()) == 1
+
+    assert client.delete(
+        f"/workspaces/{workspace_id}/resume-versions/{resume_version_id}",
+        headers=headers,
+    ).status_code == 204
+    with session_factory() as db:
+        confirmed_state = db.query(WorkspaceSkillState).filter_by(
+            workspace_id=workspace_id,
+            skill_id=candidate["skill_id"],
+        ).one()
+        assert confirmed_state.state == "existing"
+        assert confirmed_state.provenance_kind == "manual"
+        assert confirmed_state.provenance_resume_version_id is None
+        assert db.query(ResumeSkillCandidate).all() == []

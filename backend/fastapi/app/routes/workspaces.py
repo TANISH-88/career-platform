@@ -39,6 +39,12 @@ from app.services.workspace_service import (
     predict_in_workspace,
     unarchive_workspace,
 )
+from app.services.skill_gap_service import (
+    CatalogIntegrityError,
+    CatalogVersionNotFoundError,
+    get_workspace_skill_alias_entries,
+)
+from app.services.skill_matching import SkillMatch, find_resume_skill_matches
 
 workspaces_router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 
@@ -170,6 +176,7 @@ async def create_workspace_resume_version_route(
     request: Request,
     file: UploadFile = File(...),
     consent: bool = Form(default=False),
+    skill_matching_consent: bool = Form(default=False),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -193,6 +200,28 @@ async def create_workspace_resume_version_route(
         )
 
     parser = request.app.state.resume_parser
+    skill_catalog_version_id = None
+    skill_aliases = []
+    if skill_matching_consent:
+        try:
+            skill_catalog_version_id, skill_aliases = get_workspace_skill_alias_entries(
+                db=db,
+                workspace_id=workspace_id,
+                user_id=current_user.id,
+            )
+        except WorkspaceNotFoundError as exc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        except (CatalogVersionNotFoundError, CatalogIntegrityError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Skill matching is unavailable for this workspace.",
+            ) from exc
+
+    candidate_matches: list[SkillMatch] = []
+
+    def collect_skill_matches(text: str) -> None:
+        candidate_matches.extend(find_resume_skill_matches(text, skill_aliases))
+
     try:
         file_bytes = await read_bounded_upload(file)
         _, ordered_scores = await run_in_threadpool(
@@ -201,6 +230,7 @@ async def create_workspace_resume_version_route(
             filename=file.filename,
             content_type=file.content_type,
             parser=parser,
+            on_extracted_text=collect_skill_matches if skill_matching_consent else None,
         )
     except ResumeValidationError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
@@ -218,11 +248,19 @@ async def create_workspace_resume_version_route(
             predictor=predictor,
             model_version=model_version,
             parser_model=GEMINI_MODEL,
+            skill_suggestions_consent=skill_matching_consent,
+            skill_catalog_version_id=skill_catalog_version_id,
+            skill_matches=candidate_matches,
         )
     except WorkspaceNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ResumeVersionLimitError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except CatalogIntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Skill matching could not be completed for this workspace.",
+        ) from exc
 
 
 @workspaces_router.get(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ORDERED_SKILL_KEYS, valuesArrayToMap } from "../../lib/continuePopupLogic.mjs";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -43,9 +43,13 @@ export default function WorkspaceResumeVersions({
   onVersionsChange,
   onApplyScores,
   onWorkspaceDeleted,
+  onSkillProgressChanged,
 }) {
   const [file, setFile] = useState(null);
   const [consent, setConsent] = useState(false);
+  const [skillMatchingConsent, setSkillMatchingConsent] = useState(false);
+  const [skillCandidates, setSkillCandidates] = useState([]);
+  const [candidateBusyId, setCandidateBusyId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -53,6 +57,17 @@ export default function WorkspaceResumeVersions({
   const [expandedId, setExpandedId] = useState(null);
 
   const atLimit = versions.length >= MAX_VERSIONS;
+
+  const reloadCandidates = useCallback(async () => {
+    const candidates = await api.listResumeSkillCandidates(workspaceId);
+    setSkillCandidates(candidates);
+  }, [api, workspaceId]);
+
+  useEffect(() => {
+    reloadCandidates().catch((err) => {
+      setError(err.message || "Could not load resume skill suggestions.");
+    });
+  }, [reloadCandidates]);
 
   async function handleUpload(e) {
     e.preventDefault();
@@ -79,16 +94,27 @@ export default function WorkspaceResumeVersions({
     setUploading(true);
     setStatus("Extracting skill scores & running ML prediction...");
     try {
-      const created = await api.uploadWorkspaceResumeVersion(workspaceId, file, consent);
+      const created = await api.uploadWorkspaceResumeVersion(
+        workspaceId,
+        file,
+        consent,
+        skillMatchingConsent
+      );
       setStatus(
         `Saved Resume Version v${created.version_number}: ${created.predicted_role}`
       );
       setFile(null);
+      setSkillMatchingConsent(false);
       setExpandedId(created.id);
       if (typeof onApplyScores === "function" && Array.isArray(created.parsed_skills)) {
         onApplyScores(valuesArrayToMap(created.parsed_skills));
       }
       await onVersionsChange();
+      try {
+        await reloadCandidates();
+      } catch (candidateError) {
+        setError(candidateError.message || "Resume saved, but skill suggestions could not be refreshed.");
+      }
     } catch (err) {
       if (err?.status === 404 && typeof onWorkspaceDeleted === "function") {
         onWorkspaceDeleted();
@@ -107,6 +133,7 @@ export default function WorkspaceResumeVersions({
     try {
       await api.deleteWorkspaceResumeVersion(workspaceId, versionId);
       await onVersionsChange();
+      await reloadCandidates();
     } catch (err) {
       if (err?.status === 404 && typeof onWorkspaceDeleted === "function") {
         onWorkspaceDeleted();
@@ -123,12 +150,41 @@ export default function WorkspaceResumeVersions({
       await api.deleteAllWorkspaceResumeVersions(workspaceId);
       setConfirmClearAll(false);
       await onVersionsChange();
+      await reloadCandidates();
     } catch (err) {
       if (err?.status === 404 && typeof onWorkspaceDeleted === "function") {
         onWorkspaceDeleted();
         return;
       }
       setError(err.message || "Could not clear resume versions.");
+    }
+  }
+
+  async function handleCandidateAction(candidate, action, state) {
+    setError("");
+    setStatus("");
+    setCandidateBusyId(candidate.id);
+    try {
+      if (action === "confirm") {
+        await api.confirmResumeSkillCandidate(workspaceId, candidate.id, state);
+        if (typeof onSkillProgressChanged === "function") onSkillProgressChanged();
+      } else if (action === "dismiss") {
+        await api.dismissResumeSkillCandidate(workspaceId, candidate.id);
+      } else {
+        await api.deleteResumeSkillCandidate(workspaceId, candidate.id);
+        if (candidate.decision === "confirmed") {
+          setStatus("Suggestion deleted; confirmed skill progress was retained.");
+        }
+      }
+      await reloadCandidates();
+    } catch (err) {
+      if (err?.status === 404 && typeof onWorkspaceDeleted === "function") {
+        onWorkspaceDeleted();
+        return;
+      }
+      setError(err.message || "Could not update resume skill suggestions.");
+    } finally {
+      setCandidateBusyId("");
     }
   }
 
@@ -222,6 +278,21 @@ export default function WorkspaceResumeVersions({
               (SSN, banking details, medical records, passwords, or PII beyond a standard resume).</strong>{" "}
               External API processing is subject to Google Gemini&apos;s data usage terms;
               neither the uploaded file nor extracted text is retained in the database.
+            </span>
+          </label>
+
+          <label className="flex items-start gap-2.5 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3.5 text-xs text-gray-700">
+            <input
+              type="checkbox"
+              checked={skillMatchingConsent}
+              onChange={(e) => setSkillMatchingConsent(e.target.checked)}
+              className="mt-0.5 rounded border-gray-300"
+            />
+            <span>
+              Separately, I consent to deterministic skill matching on this server using the
+              workspace&apos;s pinned catalog. This matching is local and does not send text to another
+              service. Suggestions remain pending and do not change coverage unless I confirm them.
+              Extracted text and matched phrases are not stored.
             </span>
           </label>
         </form>
@@ -328,6 +399,70 @@ export default function WorkspaceResumeVersions({
                           </div>
                         ))}
                       </div>
+                    </div>
+                  ) : null}
+
+                  {skillCandidates.some((candidate) => candidate.resume_version_id === ver.id) ? (
+                    <div className="mt-5 border-t border-gray-200 pt-4">
+                      <h5 className="text-sm font-bold text-gray-800">Resume skill suggestions</h5>
+                      <ul className="mt-3 space-y-2">
+                        {skillCandidates
+                          .filter((candidate) => candidate.resume_version_id === ver.id)
+                          .map((candidate) => (
+                            <li
+                              key={candidate.id}
+                              className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <div>
+                                <p className="font-semibold text-gray-900">{candidate.name}</p>
+                                <p className="mt-1 text-xs text-gray-500">
+                                  {candidate.kind === "technical" ? "Technical" : "Professional"} skill
+                                  {" · "}matched by {candidate.match_method} catalog name
+                                  {" · "}{candidate.decision}
+                                  {candidate.confirmed_state ? ` as ${candidate.confirmed_state}` : ""}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {candidate.decision === "pending" ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={candidateBusyId === candidate.id}
+                                      onClick={() => handleCandidateAction(candidate, "confirm", "existing")}
+                                      className="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                                    >
+                                      Confirm existing
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={candidateBusyId === candidate.id}
+                                      onClick={() => handleCandidateAction(candidate, "confirm", "learning")}
+                                      className="rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                                    >
+                                      Confirm learning
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={candidateBusyId === candidate.id}
+                                      onClick={() => handleCandidateAction(candidate, "dismiss")}
+                                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                                    >
+                                      Dismiss
+                                    </button>
+                                  </>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  disabled={candidateBusyId === candidate.id}
+                                  onClick={() => handleCandidateAction(candidate, "delete")}
+                                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                >
+                                  Delete suggestion
+                                </button>
+                              </div>
+                            </li>
+                          ))}
+                      </ul>
                     </div>
                   ) : null}
                 </div>
